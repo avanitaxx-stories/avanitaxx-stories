@@ -7159,6 +7159,33 @@ body.avx-tools-home-visible:not(.avx-tools-modal-open) #home .avx-restored-tools
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6402539951879372"
      crossorigin="anonymous"></script>
+
+<style id="avx-december-reindeer-banner-v1">
+/* Seasonal December welcome thumbnail — self-contained, no external assets */
+.avx-december-banner{position:relative;isolation:isolate;display:block;overflow:hidden;margin:18px auto 8px;width:min(1240px,92%);min-height:156px;border:1px solid rgba(255,255,255,.18);border-radius:22px;background:radial-gradient(ellipse at 78% 15%,rgba(57,156,123,.32),transparent 36%),linear-gradient(110deg,#102e2a 0%,#173e35 46%,#102923 100%);color:#fff9ed;box-shadow:0 16px 38px rgba(30,53,43,.17);text-decoration:none}
+.avx-december-banner:focus-visible{outline:3px solid #e7c875;outline-offset:4px}
+.avx-december-banner::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.48;background-image:radial-gradient(circle at 12% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 42% 70%,#fff 0 1px,transparent 2px),radial-gradient(circle at 67% 24%,#fff 0 1px,transparent 2px),radial-gradient(circle at 91% 62%,#fff 0 1px,transparent 2px);background-size:130px 95px;animation:avxXmasSnow 9s linear infinite}
+.avx-december-banner .avx-xmas-lights{position:absolute;left:0;right:0;top:0;height:21px;display:flex;justify-content:space-around;align-items:flex-start;pointer-events:none}
+.avx-december-banner .avx-xmas-lights i{width:7px;height:10px;border-radius:50% 50% 45% 45%;background:#f4d16a;box-shadow:0 0 9px 3px rgba(244,209,106,.65);animation:avxXmasGlow 1.8s ease-in-out infinite alternate}
+.avx-december-banner .avx-xmas-lights i:nth-child(3n){background:#ef8d8d;box-shadow:0 0 9px 3px rgba(239,141,141,.65);animation-delay:.4s}
+.avx-december-banner .avx-xmas-lights i:nth-child(3n + 2){background:#9ee7c1;box-shadow:0 0 9px 3px rgba(158,231,193,.65);animation-delay:.8s}
+.avx-december-copy{position:relative;z-index:2;padding:31px 28px 24px;max-width:65%}
+.avx-december-eyebrow{font:900 9px/1.3 Arial,sans-serif;letter-spacing:.23em;text-transform:uppercase;color:#f1d48b}
+.avx-december-title{font:400 clamp(25px,3.2vw,38px)/1.05 Georgia,serif;margin:7px 0 6px;color:#fff9ed}
+.avx-december-sub{font:13px/1.5 Georgia,serif;color:#d8e9dc;margin:0}
+.avx-december-art{position:absolute;right:5%;bottom:-13px;width:39%;height:130px;display:flex;align-items:center;justify-content:center;gap:0;white-space:nowrap;filter:drop-shadow(0 8px 10px rgba(0,0,0,.22))}
+.avx-december-sleigh{font-size:clamp(31px,4vw,48px);display:inline-block;animation:avxSleighFloat 2.6s ease-in-out infinite}
+.avx-december-deer{font-size:clamp(48px,6.5vw,78px);display:inline-block;transform-origin:50% 90%;animation:avxDeerTrot .72s ease-in-out infinite}
+.avx-december-deer.d2{animation-delay:.12s}
+.avx-december-spark{position:absolute;right:17%;top:14%;font-size:23px;color:#f5d477;text-shadow:0 0 12px #f5d477;animation:avxSparkle 1.5s ease-in-out infinite}
+@keyframes avxXmasSnow{from{background-position:0 0,0 0,0 0,0 0}to{background-position:0 180px,0 120px,0 220px,0 150px}}
+@keyframes avxXmasGlow{from{opacity:.45;filter:brightness(.85)}to{opacity:1;filter:brightness(1.45)}}
+@keyframes avxSleighFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+@keyframes avxDeerTrot{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(5deg)}}
+@keyframes avxSparkle{0%,100%{opacity:.35;transform:scale(.75) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(18deg)}}
+@media(max-width:600px){.avx-december-banner{min-height:148px;border-radius:16px;margin-top:12px}.avx-december-copy{padding:27px 16px 22px;max-width:68%}.avx-december-title{font-size:25px}.avx-december-sub{font-size:11px;max-width:220px}.avx-december-art{right:-5%;width:43%;height:105px;bottom:-8px}.avx-december-sleigh{font-size:30px}.avx-december-deer{font-size:48px}.avx-december-spark{right:13%;top:22%;font-size:17px}}
+@media(prefers-reduced-motion:reduce){.avx-december-banner::before,.avx-december-banner .avx-xmas-lights i,.avx-december-sleigh,.avx-december-deer,.avx-december-spark{animation:none!important}}
+</style>
 </head>
 <body>
 <header class="site-header"><div class="container nav">
@@ -7251,6 +7278,17 @@ body.avx-tools-home-visible:not(.avx-tools-modal-open) #home .avx-restored-tools
   </div>
   <div class="avx-hero-progress" aria-hidden="true"></div>
 </section>
+
+<!-- December seasonal welcome thumbnail -->
+<a class="avx-december-banner" href="#top-picks-section" aria-label="December magic — explore stories with Santa's reindeer">
+  <div class="avx-xmas-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="avx-december-copy">
+    <div class="avx-december-eyebrow">A little December magic</div>
+    <div class="avx-december-title">Santa’s Reindeer Are on the Move!</div>
+    <p class="avx-december-sub">Let the lights glow and the holiday stories begin.</p>
+  </div>
+  <div class="avx-december-art" aria-hidden="true"><span class="avx-december-sleigh">🛷</span><span class="avx-december-deer">🦌</span><span class="avx-december-deer d2">🦌</span><span class="avx-december-spark">✦</span></div>
+</a>
 
 <!-- Live Feature Stories / Feature Authors are rendered from Supabase below. -->
 <section class="avx-showcase-wrap" id="avx-home-showcase">
