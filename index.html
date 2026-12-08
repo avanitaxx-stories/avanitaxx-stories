@@ -8802,6 +8802,14 @@ async function openAuthorMusicTab(){
               <label>DESCRIPTION / CAPTION</label>
               <textarea id="sound-upload-caption" class="field" rows="4" placeholder="Tell readers what this song means to the story…"></textarea>
             </div>
+            <div>
+              <label>GENRE</label>
+              <input id="sound-upload-genre" class="field" placeholder="e.g. Pop, R&B, Acoustic">
+            </div>
+            <div>
+              <label>TAGS (SEPARATE WITH COMMAS)</label>
+              <input id="sound-upload-tags" class="field" placeholder="e.g. romance, soundtrack, instrumental">
+            </div>
           </div>
           <div id="sound-upload-status" class="status"></div>
           <div class="author-music-upload-actions">
@@ -8842,7 +8850,7 @@ async function renderAuthorMusicList(){
   const box=document.getElementById('author-music-list');
   if(!box)return;
   box.innerHTML='<div class="author-music-loading">Loading your music…</div>';
-  const r=await sb.from('owner_timeline_media').select('id,title,caption,media_url,created_at,cover_url,owner_id,published').eq('owner_id',session.user.id).eq('media_type','audio').order('created_at',{ascending:false}).limit(50);
+  const r=await sb.from('owner_timeline_media').select('id,title,caption,media_url,created_at,cover_url,owner_id,published,tags,genre,view_count').eq('owner_id',session.user.id).eq('media_type','audio').order('created_at',{ascending:false}).limit(50);
   if(r.error){box.innerHTML=`<div class="author-music-empty">Could not load your music.<br><small>${esc(r.error.message||'Unknown error')}</small></div>`;return}
   const tracks=r.data||[];
   if(!tracks.length){box.innerHTML='<div class="author-music-empty"><div class="author-music-empty-icon">♫</div><h3>No music yet</h3><p>Upload your first soundtrack above. Your audio, cover art, and description will stay organized in this Music tab.</p></div>';return}
@@ -8852,6 +8860,8 @@ async function renderAuthorMusicList(){
       <div class="author-music-card-kicker">${t.published?'PUBLISHED':'DRAFT'}</div>
       <h3>${esc(t.title||'Untitled soundtrack')}</h3>
       <p>${esc(t.caption||'No description/caption added.')}</p>
+      <div class="soundroom-meta-row">${t.genre?`<span class="soundroom-meta-chip">${esc(t.genre)}</span>`:''}${(Array.isArray(t.tags)?t.tags:[]).map(tag=>`<span class="soundroom-meta-chip">#${esc(tag)}</span>`).join('')}</div>
+      <div class="soundroom-view-count">👁 ${(Number(t.view_count)||0).toLocaleString()} views</div>
       <div class="author-music-date">${esc(formatDate(t.created_at))}</div>
       <audio controls preload="metadata" src="${esc(t.media_url||'')}"></audio>
       <div class="author-music-actions">
@@ -9306,6 +9316,8 @@ async function uploadSoundroomTrack(){
   const coverFile=coverInput?.files?.[0]||null;
   const title=(document.getElementById('sound-upload-title')?.value||file.name.replace(/\.[^.]+$/,'')).trim()||'Untitled soundtrack';
   const caption=(document.getElementById('sound-upload-caption')?.value||'Songs behind the stories.').trim();
+  const genre=(document.getElementById('sound-upload-genre')?.value||'').trim()||null;
+  const tags=(document.getElementById('sound-upload-tags')?.value||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,20);
 
   const oldText=button?.textContent||'UPLOAD TO SOUNDROOM';
   try{
@@ -9354,6 +9366,9 @@ async function uploadSoundroomTrack(){
       media_type:'audio',
       title,
       caption,
+      genre,
+      tags,
+      view_count:0,
       media_url:mediaUrl,
       cover_url:coverUrl,
       published:true
@@ -9451,29 +9466,65 @@ function soundroomBind(){
 }
 async function loadSoundroom(){
   ensureSoundroomPlayer();
-  const r=await sb.from('owner_timeline_media').select('id,title,caption,media_url,created_at,cover_url,owner_id').eq('published',true).eq('media_type','audio').order('created_at',{ascending:false}).limit(30);
+  const r=await sb.from('owner_timeline_media').select('id,title,caption,media_url,created_at,cover_url,owner_id,tags,genre,view_count').eq('published',true).eq('media_type','audio').order('created_at',{ascending:false}).limit(30);
   if(r.error){console.warn('Soundroom load failed:',r.error);soundroomTracks=[];soundroomStatus('Soundroom could not load music from Supabase.');return}
   soundroomLoadTracks(r.data||[]);
 }
 
 async function editSoundroomTrack(trackId){
   if(!session?.user?.id)return openAuth('author');
-  const q=await sb.from('owner_timeline_media').select('id,title,caption,cover_url,owner_id').eq('id',trackId).eq('owner_id',session.user.id).maybeSingle();
+  const returnToAuthor=!!document.getElementById('author-music-tab');
+  const q=await sb.from('owner_timeline_media').select('id,title,caption,cover_url,owner_id,tags,genre').eq('id',trackId).eq('owner_id',session.user.id).maybeSingle();
   if(q.error||!q.data){alert(q.error?.message||'Music not found.');return}
   const t=q.data;
-  open(`<div class="modal soundroom-edit-modal"><button class="close" id="sound-edit-close" type="button">×</button><div class="kicker">EDIT PUBLISHED MUSIC</div><h2>Edit your music</h2><p class="meta">Update the title or caption. Your existing audio stays unchanged.</p><label>TITLE</label><input id="sound-edit-title" class="field" value="${esc(t.title||'')}"><label>CAPTION</label><textarea id="sound-edit-caption" class="field">${esc(t.caption||'')}</textarea><div id="sound-edit-status" class="status"></div><button class="btn" id="sound-edit-save" type="button">SAVE CHANGES</button></div>`);
-  document.getElementById('sound-edit-close').onclick=close;
+  const existingTags=Array.isArray(t.tags)?t.tags.join(', '):(t.tags||'');
+  open(`<div class="modal soundroom-edit-modal"><button class="close" id="sound-edit-close" type="button" aria-label="Close editor">×</button><div class="kicker">EDIT PUBLISHED MUSIC</div><h2>Edit your music</h2><p class="meta">Update your soundtrack details and cover art. Your existing audio stays unchanged.</p>
+    <label>TITLE</label><input id="sound-edit-title" class="field" value="${esc(t.title||'')}">
+    <label>DESCRIPTION / CAPTION</label><textarea id="sound-edit-caption" class="field">${esc(t.caption||'')}</textarea>
+    <label>UPLOAD / CHANGE COVER IMAGE</label><input id="sound-edit-cover" class="field" type="file" accept="image/*">
+    <div class="sound-edit-cover-preview">${t.cover_url?`<img src="${esc(t.cover_url)}" alt="Current music cover" style="width:92px;height:92px;object-fit:cover;border-radius:12px">`:'<span>No cover image selected.</span>'}</div>
+    <label>GENRE</label><input id="sound-edit-genre" class="field" value="${esc(t.genre||'')}" placeholder="e.g. Pop, R&B, Acoustic">
+    <label>TAGS (SEPARATE WITH COMMAS)</label><input id="sound-edit-tags" class="field" value="${esc(existingTags)}" placeholder="e.g. romance, soundtrack, instrumental">
+    <div id="sound-edit-status" class="status"></div><button class="btn" id="sound-edit-save" type="button">SAVE CHANGES</button></div>`);
+  const returnToMusic=async()=>{
+    close();
+    await loadSoundroom();
+    if(returnToAuthor&&document.getElementById('author-music-tab'))await renderAuthorMusicList();
+    else await openSoundroomModal();
+  };
+  document.getElementById('sound-edit-close').onclick=returnToMusic;
+  document.getElementById('sound-edit-cover')?.addEventListener('change',e=>{
+    const f=e.target.files?.[0],box=document.querySelector('.sound-edit-cover-preview');
+    if(!box)return;
+    if(!f){box.innerHTML=t.cover_url?`<img src="${esc(t.cover_url)}" alt="Current music cover" style="width:92px;height:92px;object-fit:cover;border-radius:12px">`:'<span>No cover image selected.</span>';return}
+    if(!f.type.startsWith('image/')){notice('sound-edit-status','Please choose an image file.');e.target.value='';return}
+    const url=URL.createObjectURL(f);box.innerHTML=`<img src="${url}" alt="New music cover preview" style="width:92px;height:92px;object-fit:cover;border-radius:12px">`;
+  });
   document.getElementById('sound-edit-save').onclick=async()=>{
-    const status=document.getElementById('sound-edit-status');
+    const status=document.getElementById('sound-edit-status'),button=document.getElementById('sound-edit-save');
     try{
-      notice(status,'Saving…',true);
+      button.disabled=true;notice(status,'Saving music details…',true);
+      let coverUrl=t.cover_url||null;
+      const coverFile=document.getElementById('sound-edit-cover')?.files?.[0];
+      if(coverFile){
+        if(!coverFile.type.startsWith('image/'))throw new Error('Please choose a valid image file.');
+        const ext=(coverFile.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+        const path=`${session.user.id}/soundroom/${Date.now()}-${Math.random().toString(36).slice(2)}-cover.${ext}`;
+        const up=await sb.storage.from('owner-media').upload(path,coverFile,{upsert:false,contentType:coverFile.type||'image/jpeg',cacheControl:'31536000'});
+        if(up.error)throw up.error;
+        coverUrl=sb.storage.from('owner-media').getPublicUrl(path).data.publicUrl;
+      }
+      const tags=(document.getElementById('sound-edit-tags').value||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,20);
       const u=await sb.from('owner_timeline_media').update({
         title:document.getElementById('sound-edit-title').value.trim()||'Untitled soundtrack',
-        caption:document.getElementById('sound-edit-caption').value.trim()||'Songs behind the stories.'
+        caption:document.getElementById('sound-edit-caption').value.trim()||'Songs behind the stories.',
+        cover_url:coverUrl,
+        genre:document.getElementById('sound-edit-genre').value.trim()||null,
+        tags
       }).eq('id',trackId).eq('owner_id',session.user.id);
       if(u.error)throw u.error;
-      close();await loadSoundroom();if(document.getElementById('author-music-tab')){await renderAuthorMusicList()}else{openSoundroomModal()}
-    }catch(e){notice(status,e.message||String(e))}
+      await returnToMusic();
+    }catch(e){notice(status,'Save failed: '+(e.message||String(e)));button.disabled=false}
   };
 }
 async function deleteSoundroomTrack(trackId){
@@ -9486,11 +9537,36 @@ async function deleteSoundroomTrack(trackId){
   await loadSoundroom();
   openSoundroomModal();
 }
+async function registerSoundroomView(trackId){
+  try{
+    const key=`avx_soundroom_view_${trackId}`,today=new Date().toISOString().slice(0,10);
+    if(localStorage.getItem(key)===today)return;
+    const q=await sb.rpc('increment_soundroom_view',{p_media_id:String(trackId)});
+    if(q.error){console.warn('Soundroom view count unavailable:',q.error.message);return}
+    localStorage.setItem(key,today);
+  }catch(e){console.warn('Soundroom view count unavailable:',e)}
+}
+async function renderSoundroomReactions(trackId){
+  const box=document.getElementById(`sound-react-${trackId}`);if(!box)return;
+  const q=await sb.from('soundroom_reactions').select('user_id,reaction').eq('media_id',String(trackId));
+  if(q.error){box.innerHTML='<span class="help">Reactions are temporarily unavailable.</span>';return}
+  const rows=q.data||[],mine=session?rows.find(x=>x.user_id===session.user.id):null,counts={};
+  rows.forEach(x=>counts[x.reaction]=(counts[x.reaction]||0)+1);
+  const choices=[['❤️','Love'],['👍','Like'],['👏','Applause']];
+  box.innerHTML=choices.map(([emoji,label])=>`<button type="button" class="soundroom-react ${mine?.reaction===emoji?'active':''}" data-reaction="${emoji}" title="${label}">${emoji} ${counts[emoji]||0}</button>`).join(' ');
+  box.querySelectorAll('[data-reaction]').forEach(b=>b.onclick=async()=>{
+    if(!session){openAuth('reader');return}
+    const reaction=b.dataset.reaction;
+    if(mine?.reaction===reaction){const d=await sb.from('soundroom_reactions').delete().eq('media_id',String(trackId)).eq('user_id',session.user.id);if(d.error){alert(d.error.message);return}}
+    else{const u=await sb.from('soundroom_reactions').upsert({media_id:String(trackId),user_id:session.user.id,reaction},{onConflict:'media_id,user_id'});if(u.error){alert(u.error.message);return}}
+    renderSoundroomReactions(trackId);
+  });
+}
 async function openSoundroomModal(){
   document.body.classList.add('avx-tools-modal-open');
   const r=await sb.from('owner_timeline_media').select('id,title,caption,media_url,created_at,cover_url,owner_id').eq('published',true).eq('media_type','audio').order('created_at',{ascending:false}).limit(20);const tracks=r.error?[]:(r.data||[]);
-  open(`<div class="modal feature-modal"><div class="feature-modal-head"><button class="close" id="soundroom-close" aria-label="Close Soundroom">×</button><div class="kicker">AVANITAXX SOUNDROOM</div><h2>Music behind the stories.</h2><p>Listen, discover, and leave a thought for the songs that live here.</p></div><div class="feature-modal-scroll"><div class="soundroom-upload-card"><div class="kicker">${session?'UPLOAD YOUR MUSIC':'AUTHOR UPLOAD'}</div><h3>Add a soundtrack</h3><p class="meta">Music uploads directly in its original format. Add cover art to keep the track’s artwork with it.</p><div class="soundroom-upload-grid"><div><label>MUSIC FILE</label><input id="sound-upload-file" class="field" type="file" accept="audio/*"><label>TITLE</label><input id="sound-upload-title" class="field" placeholder="Song title"></div><div><label>COVER ART</label><input id="sound-upload-cover" class="field" type="file" accept="image/*"><label>CAPTION</label><input id="sound-upload-caption" class="field" placeholder="Songs behind the stories."></div></div><div id="sound-upload-status" class="status"></div><button class="btn" id="sound-upload-btn" type="button">UPLOAD TO SOUNDROOM</button></div><div>${tracks.length?tracks.map(t=>`<article><div class="feature-track-card"><div class="track-cover">${t.cover_url?`<img src="${esc(t.cover_url)}" alt="${esc(t.title||'Soundtrack')} cover" loading="lazy" style="width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#eadfd8">`:'♫'}</div><div class="track-main"><div class="track-title">${esc(t.title||'Untitled soundtrack')}</div><div class="track-caption">${esc(t.caption||'Songs behind the stories.')} • ${esc(formatDate(t.created_at))}</div></div><div class="soundroom-track-actions"><button class="btn alt soundroom-modal-play" data-id="${esc(t.id)}" type="button">PLAY</button>${session?.user?.id&&String(t.owner_id)===String(session.user.id)?`<button class="btn ghost soundroom-edit" data-id="${esc(t.id)}" type="button">EDIT</button><button class="btn danger soundroom-delete" data-id="${esc(t.id)}" type="button">DELETE</button>`:''}</div></div><div id="sound-comments-${t.id}" class="feature-comments"></div></article>`).join(''):'<div class="empty">No published soundtrack yet.</div>'}</div></div></div>`);
-  document.getElementById('soundroom-close').onclick=close;document.getElementById('sound-upload-btn')?.addEventListener('click',uploadSoundroomTrack);tracks.forEach(t=>renderFeatureComments('soundroom',t.id,`sound-comments-${t.id}`,t.owner_id));document.querySelectorAll('.soundroom-modal-play').forEach(b=>b.onclick=()=>{soundroomSelect(b.dataset.id);soundroomSetExpanded(true)});document.querySelectorAll('.soundroom-edit').forEach(b=>b.onclick=()=>editSoundroomTrack(b.dataset.id));document.querySelectorAll('.soundroom-delete').forEach(b=>b.onclick=()=>deleteSoundroomTrack(b.dataset.id));
+  open(`<div class="modal feature-modal"><div class="feature-modal-head"><button class="close" id="soundroom-close" aria-label="Close Soundroom">×</button><div class="kicker">AVANITAXX SOUNDROOM</div><h2>Music behind the stories.</h2><p>Listen, discover, and leave a thought for the songs that live here.</p></div><div class="feature-modal-scroll"><div class="soundroom-upload-card"><div class="kicker">${session?'UPLOAD YOUR MUSIC':'AUTHOR UPLOAD'}</div><h3>Add a soundtrack</h3><p class="meta">Music uploads directly in its original format. Add cover art to keep the track’s artwork with it.</p><div class="soundroom-upload-grid"><div><label>MUSIC FILE</label><input id="sound-upload-file" class="field" type="file" accept="audio/*"><label>TITLE</label><input id="sound-upload-title" class="field" placeholder="Song title"></div><div><label>COVER ART</label><input id="sound-upload-cover" class="field" type="file" accept="image/*"><label>CAPTION</label><input id="sound-upload-caption" class="field" placeholder="Songs behind the stories."></div></div><div class="soundroom-upload-grid"><div><label>GENRE</label><input id="sound-upload-genre" class="field" placeholder="e.g. Pop, R&B, Acoustic"></div><div><label>TAGS (COMMA-SEPARATED)</label><input id="sound-upload-tags" class="field" placeholder="romance, soundtrack, instrumental"></div></div><div id="sound-upload-status" class="status"></div><button class="btn" id="sound-upload-btn" type="button">UPLOAD TO SOUNDROOM</button></div><div>${tracks.length?tracks.map(t=>`<article><div class="feature-track-card"><div class="track-cover">${t.cover_url?`<img src="${esc(t.cover_url)}" alt="${esc(t.title||'Soundtrack')} cover" loading="lazy" style="width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#eadfd8">`:'♫'}</div><div class="track-main"><div class="track-title">${esc(t.title||'Untitled soundtrack')}</div><div class="track-caption">${esc(t.caption||'Songs behind the stories.')} • ${esc(formatDate(t.created_at))}</div><div class="soundroom-meta-row">${t.genre?`<span class="soundroom-meta-chip">${esc(t.genre)}</span>`:''}${(Array.isArray(t.tags)?t.tags:[]).map(tag=>`<span class="soundroom-meta-chip">#${esc(tag)}</span>`).join('')}</div><div class="soundroom-view-count">👁 ${(Number(t.view_count)||0).toLocaleString()} views</div></div><div class="soundroom-track-actions"><button class="btn alt soundroom-modal-play" data-id="${esc(t.id)}" type="button">PLAY</button>${session?.user?.id&&String(t.owner_id)===String(session.user.id)?`<button class="btn ghost soundroom-edit" data-id="${esc(t.id)}" type="button">EDIT</button><button class="btn danger soundroom-delete" data-id="${esc(t.id)}" type="button">DELETE</button>`:''}</div></div><div class="soundroom-engagement"><div id="sound-react-${t.id}" class="soundroom-reactions"></div><div id="sound-comments-${t.id}" class="feature-comments"></div></div></article>`).join(''):'<div class="empty">No published soundtrack yet.</div>'}</div></div></div>`);
+  document.getElementById('soundroom-close').onclick=close;document.getElementById('sound-upload-btn')?.addEventListener('click',uploadSoundroomTrack);tracks.forEach(t=>{renderFeatureComments('soundroom',t.id,`sound-comments-${t.id}`,t.owner_id);renderSoundroomReactions(t.id);registerSoundroomView(t.id)});document.querySelectorAll('.soundroom-modal-play').forEach(b=>b.onclick=()=>{soundroomSelect(b.dataset.id);soundroomSetExpanded(true)});document.querySelectorAll('.soundroom-edit').forEach(b=>b.onclick=()=>editSoundroomTrack(b.dataset.id));document.querySelectorAll('.soundroom-delete').forEach(b=>b.onclick=()=>deleteSoundroomTrack(b.dataset.id));
 }
 function bindSoundroomTrackButtons(){document.querySelectorAll('.soundroom-track-btn').forEach(b=>b.onclick=()=>soundroomSelect(b.dataset.trackId))}
 async function getAuthorTimelineProfile(userId){
@@ -11461,7 +11537,7 @@ const st=document.createElement('style');st.textContent=`
 .soundroom-track-actions .soundroom-edit{background:#fffdf9;color:#392820;border:1px solid #dfd0c5}
 .soundroom-edit-modal{width:min(520px,100%)}
 .soundroom-edit-modal h2{font:400 32px Georgia,serif;color:#2b1b16}
-.soundroom-edit-modal .meta{line-height:1.6}
+.soundroom-edit-modal .meta{line-height:1.6}\n.soundroom-edit-modal .sound-edit-cover-preview{margin-top:8px;min-height:50px;color:#796861;font-size:11px}\n.soundroom-meta-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}\n.soundroom-meta-chip{font-size:9px;padding:5px 8px;border-radius:999px;background:#f1e2df;color:#4a3025}\n.soundroom-engagement{margin-top:10px;padding-top:9px;border-top:1px solid #eaded2}\n.soundroom-react{border:1px solid #d9c5b6;background:#fffaf5;color:#3b281f;border-radius:999px;padding:6px 10px;font-size:10px;cursor:pointer}\n.soundroom-react.active{background:#ead2ca;border-color:#b98979}\n.soundroom-view-count{font-size:10px;color:#796861;margin-top:5px}
 
 /* Chapter Live pop poster — warm toffee / coffee editorial design */
 .avx-live-modal{
