@@ -7317,6 +7317,40 @@ body.avx-tools-home-visible:not(.avx-tools-modal-open) #home .avx-restored-tools
 }
 </style>
 
+
+<style id="avx-standalone-story-reader">
+/* Standalone story view: keep the existing reader and app logic, but remove the homepage layer. */
+body.avx-story-standalone{overflow:hidden!important}
+body.avx-story-standalone > :not(#overlay):not(#soundroom-audio):not(#home-pop-anchor){display:none!important}
+body.avx-story-standalone #overlay.reader-overlay{
+  position:fixed!important;inset:0!important;z-index:9999!important;
+  display:flex!important;align-items:stretch!important;justify-content:stretch!important;
+  width:100vw!important;height:100dvh!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  background:transparent!important;
+}
+body.avx-story-standalone #overlay.reader-overlay .reader.book-reader{
+  display:block!important;width:100vw!important;height:100dvh!important;
+  max-width:none!important;max-height:none!important;margin:0!important;
+  padding:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;
+}
+body.avx-story-standalone #overlay.reader-overlay .reader-book-shell{
+  display:flex!important;flex-direction:column!important;width:100%!important;
+  height:100%!important;min-height:100dvh!important;overflow:hidden!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+body.avx-story-standalone #overlay.reader-overlay .reader-book-top{flex:0 0 auto!important}
+body.avx-story-standalone #overlay.reader-overlay .reader-scroll{
+  flex:1 1 auto!important;min-height:0!important;height:auto!important;
+  max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+@media(max-width:700px){
+  body.avx-story-standalone #overlay.reader-overlay{background:#211b18!important}
+  body.avx-story-standalone #overlay.reader-overlay .reader.book-reader{width:100vw!important;height:100dvh!important}
+}
+</style>
+
 </head>
 <body>
 <header class="site-header"><div class="container nav">
@@ -7666,7 +7700,7 @@ function avxObserveWindow(){
   setTimeout(()=>obs.disconnect(),1200);
 }
 function open(html,cls=''){overlay.innerHTML=html;overlay.className='open '+cls;overlay.setAttribute('aria-hidden','false');avxObserveWindow()}
-function close(){overlay.className='';overlay.innerHTML='';overlay.setAttribute('aria-hidden','true');document.body.classList.remove('avx-tools-modal-open');avxSetNonHomeToolsHidden(false);if(location.search.includes('story=')||location.search.includes('author=')){history.replaceState(null,'',location.pathname);resetSEO()}}
+function close(){overlay.className='';overlay.innerHTML='';overlay.setAttribute('aria-hidden','true');document.body.classList.remove('avx-tools-modal-open','avx-story-standalone');avxSetNonHomeToolsHidden(false);if(location.search.includes('story=')||location.search.includes('author=')){history.replaceState(null,'',location.pathname);resetSEO()}}
 function notice(id,text,ok=false){const e=typeof id==='string'?document.getElementById(id):id;if(!e)return;e.textContent=text;e.className='status show '+(ok?'ok':'err')}
 function isTestStory(s){return /^(test|test book|sample book|demo book|untitled story)(\s*\d+)?$/i.test(String(s?.title||'').trim())}
 async function refreshSession(){const {data}=await sb.auth.getSession();session=data.session||null;updateAuthUI();return session}
@@ -8462,12 +8496,13 @@ async function openPublicStory(slugValue){
     const ids=(ir.data||[]).map(x=>x.story_id).filter(Boolean);
     let included=[];
     if(ids.length){const sr=await sb.from('stories').select('*').in('id',ids).eq('published',true);if(sr.error){alert('The stories in this compilation are not available yet.');return}const byId=new Map((sr.data||[]).map(x=>[String(x.id),x]));included=ids.map(id=>byId.get(String(id))).filter(Boolean)}
+    document.body.classList.add('avx-story-standalone');
     currentStory.compilation_stories=included;currentStory.chapters=[];currentChapter=0;updatePublicRoute({story:currentStory.share_slug||currentStory.id});
     const seoDescription=String(currentStory.description||'A collection of published stories on Avanitaxx Stories.').replace(/<[^>]*>/g,'').slice(0,300);
     setSEO({title:currentStory.title+' — Avanitaxx Stories',description:seoDescription,image:currentStory.cover_url||DEFAULT_SEO.image,url:publicUrl({story:currentStory.share_slug||currentStory.id}),type:'book',schema:{'@context':'https://schema.org','@type':'CollectionPage','name':currentStory.title,'description':seoDescription,'image':currentStory.cover_url||DEFAULT_SEO.image,'url':publicUrl({story:currentStory.share_slug||currentStory.id})}});
     renderReader();return;
   }
-  const saved=getReaderProgress(currentStory.id);currentChapter=Math.max(0,Math.min(Number(saved.lastChapter)||0,999999));const ch=await sb.from('chapters').select('*').eq('story_id',currentStory.id).order('chapter_number',{ascending:true});if(ch.error){alert('This book is not available for reading yet.');return}currentStory.chapters=ch.data||[];if(currentChapter>=currentStory.chapters.length)currentChapter=Math.max(0,currentStory.chapters.length-1);const publicSlug=currentStory.share_slug||currentStory.id;updatePublicRoute({story:publicSlug});const seoDescription=String(currentStory.description||currentStory.blurb||('Read '+currentStory.title+' online on Avanitaxx Stories. Discover chapters, follow the author, and join the reading community.')).replace(/<[^>]*>/g,'').slice(0,300);setSEO({title:currentStory.title+' — Avanitaxx Stories',description:seoDescription,image:currentStory.cover_url||DEFAULT_SEO.image,url:publicUrl({story:publicSlug}),type:'book',schema:{'@context':'https://schema.org','@type':'Book','name':currentStory.title,'description':seoDescription,'image':currentStory.cover_url||DEFAULT_SEO.image,'url':publicUrl({story:publicSlug}),'author':{'@type':'Person','name':currentStory.author_name||currentStory.pen_name||'AVANITAXX'},'publisher':{'@type':'Organization','name':'Avanitaxx Stories'}}});await recordChapterView(currentStory.id,currentStory.chapters[currentChapter]?.id);renderReader()}
+  const saved=getReaderProgress(currentStory.id);currentChapter=Math.max(0,Math.min(Number(saved.lastChapter)||0,999999));const ch=await sb.from('chapters').select('*').eq('story_id',currentStory.id).order('chapter_number',{ascending:true});if(ch.error){alert('This book is not available for reading yet.');return}document.body.classList.add('avx-story-standalone');currentStory.chapters=ch.data||[];if(currentChapter>=currentStory.chapters.length)currentChapter=Math.max(0,currentStory.chapters.length-1);const publicSlug=currentStory.share_slug||currentStory.id;updatePublicRoute({story:publicSlug});const seoDescription=String(currentStory.description||currentStory.blurb||('Read '+currentStory.title+' online on Avanitaxx Stories. Discover chapters, follow the author, and join the reading community.')).replace(/<[^>]*>/g,'').slice(0,300);setSEO({title:currentStory.title+' — Avanitaxx Stories',description:seoDescription,image:currentStory.cover_url||DEFAULT_SEO.image,url:publicUrl({story:publicSlug}),type:'book',schema:{'@context':'https://schema.org','@type':'Book','name':currentStory.title,'description':seoDescription,'image':currentStory.cover_url||DEFAULT_SEO.image,'url':publicUrl({story:publicSlug}),'author':{'@type':'Person','name':currentStory.author_name||currentStory.pen_name||'AVANITAXX'},'publisher':{'@type':'Organization','name':'Avanitaxx Stories'}}});await recordChapterView(currentStory.id,currentStory.chapters[currentChapter]?.id);renderReader()}
 async function recordChapterView(storyId,chapterId){
   if(storyId&&chapterId&&currentStory){
     const chapter=currentStory.chapters?.find(c=>String(c.id)===String(chapterId));
