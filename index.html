@@ -7565,48 +7565,163 @@ body.avx-overlay-active {
 }
 </style>
 
+
+<style id="avx-header-footer-sketch-update">
+.avx-sketch-header .nav {
+  min-height: 78px;
+  gap: clamp(14px, 2vw, 30px);
+}
+.avx-sketch-header .navlinks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.8vw, 28px);
+  flex: 1 1 auto;
+}
+.avx-sketch-header .navlinks a,
+.avx-sketch-header .navlinks button,
+.avx-sketch-header .avx-header-text-action {
+  white-space: nowrap;
+  font-weight: 700;
+}
+.avx-sketch-header .navlinks button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.avx-sketch-header #nav-notifications-btn {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  padding: 8px 2px;
+  cursor: pointer;
+}
+.avx-sketch-header #nav-notifications-btn .avx-notification-icon svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  vertical-align: middle;
+}
+.avx-sketch-header .avx-header-search-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.avx-sketch-header .avx-header-search-wrap > span {
+  font-size: 23px;
+  line-height: 1;
+}
+.avx-sketch-header .avx-header-search-wrap .search {
+  width: clamp(105px, 12vw, 170px);
+}
+.avx-sketch-footer {
+  padding: 46px 0 24px;
+}
+.avx-sketch-footer .footer-grid {
+  grid-template-columns: 1.45fr 1fr 1fr 1fr;
+  align-items: start;
+  gap: clamp(18px, 3vw, 42px);
+}
+.avx-sketch-footer .footer-grid > div {
+  min-width: 0;
+}
+.avx-sketch-footer .avx-footer-tagline {
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #c5aa96;
+}
+.avx-sketch-footer .footer-link-btn {
+  display: inline-block;
+  margin: 3px 0;
+  text-align: left;
+}
+@media (max-width: 900px) {
+  .avx-sketch-header .nav {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 14px;
+  }
+  .avx-sketch-header .navlinks {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 620px) {
+  .avx-sketch-footer .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 16px;
+  }
+}
+@media (max-width: 390px) {
+  .avx-sketch-footer .footer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
 </head>
 <body>
-<header class="site-header"><div class="container nav">
- <a class="logo" href="#home" aria-label="Avanitaxx Stories">
-    <img src="./91caab71-a838-41b0-a046-bd1c92a5388e.png"
-         class="logo-feather"
-         alt="Avanitaxx Stories Logo">
+<header class="site-header avx-sketch-header">
+  <div class="container nav">
+    <a class="logo" href="#home" aria-label="Avanitaxx Stories">
+      <img src="./91caab71-a838-41b0-a046-bd1c92a5388e.png"
+           class="logo-feather" alt="Avanitaxx Stories Logo">
+      <span class="logo-title">Avanitaxx <span>Stories</span></span>
+    </a>
 
-    <span class="logo-title">
-        Avanitaxx <span>Stories</span>
-    </span>
-</a>
-  <nav class="navlinks" aria-label="Primary navigation">
-  <a class="toffee-nav-active" href="#home"><span class="nav-glyph avx-3d-icon avx-icon-home" aria-hidden="true"><svg viewBox="0 0 32 32"><path class="icon-back" d="M5 14 16 5l11 9v13H5z"/><path class="icon-page" d="M12 27V17h8v10"/><path class="icon-detail" d="m3.5 14 12.5-10 12.5 10"/></svg></span> Home</a>
-  <button id="nav-ranking-btn" type="button"><span class="avx-ranking-book-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 5.5c2.8-.7 5.6-.2 8.5 1.5v12c-2.9-1.7-5.7-2.2-8.5-1.5z"></path><path d="M20.5 5.5c-2.8-.7-5.6-.2-8.5 1.5v12c2.9-1.7 5.7-2.2 8.5-1.5z"></path><path d="M12 7v12"></path></svg></span> Ranking</button>
-</nav>
-  <div class="nav-actions">
-    <input id="site-search" class="search search-soon" placeholder="Search… SOON" aria-label="Search stories or authors — coming soon" disabled title="Search is coming soon">
-    <button id="notify-btn" class="header-icon-btn hidden" type="button" title="Notifications" aria-label="Notifications"><span class="avx-notification-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9.5a6 6 0 0 0-12 0c0 7-3 7-3 8.5h18c0-1.5-3-1.5-3-8.5Z"></path><path d="M10 21h4"></path></svg></span><i id="notify-badge" class="badge hidden">0</i></button>
-    <div id="author-menu-wrap" class="author-menu-wrap hidden">
-      <button id="author-avatar-btn" class="author-avatar-btn" type="button" title="Profile menu" aria-label="Profile menu" aria-expanded="false"><span id="author-avatar-content" class="author-avatar-fallback">A</span></button>
-      <div id="author-menu" class="author-menu avx-account-menu hidden" role="menu" aria-label="My account">
-        <div class="avx-account-head">
-          <div id="menu-account-avatar" class="avx-account-avatar"><span>A</span></div>
-          <div class="avx-account-identity">
-            <strong id="menu-profile-name">My Account</strong>
-            <span id="menu-profile-handle"></span>
+    <nav class="navlinks" aria-label="Primary navigation">
+      <a class="toffee-nav-active" href="#home">
+        <span class="nav-glyph avx-3d-icon avx-icon-home" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path class="icon-back" d="M5 14 16 5l11 9v13H5z"/><path class="icon-page" d="M12 27V17h8v10"/><path class="icon-detail" d="m3.5 14 12.5-10 12.5 10"/></svg>
+        </span>Home
+      </a>
+      <button id="nav-ranking-btn" type="button">
+        <span class="avx-ranking-book-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 5.5c2.8-.7 5.6-.2 8.5 1.5v12c-2.9-1.7-5.7-2.2-8.5-1.5z"/><path d="M20.5 5.5c-2.8-.7-5.6-.2-8.5 1.5v12c2.9-1.7 5.7-2.2 8.5-1.5z"/><path d="M12 7v12"/></svg>
+        </span>Ranking
+      </button>
+      <button id="nav-notifications-btn" type="button" class="avx-header-text-action" aria-label="Notifications" title="Notifications">
+        <span class="avx-notification-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9.5a6 6 0 0 0-12 0c0 7-3 7-3 8.5h18c0-1.5-3-1.5-3-8.5Z"/><path d="M10 21h4"/></svg></span>Notifications
+      </button>
+      <button id="nav-author-hub-btn" type="button" class="avx-header-text-action">Writer's Lounge</button>
+    </nav>
+
+    <div class="nav-actions">
+      <label class="avx-header-search-wrap" for="site-search">
+        <span aria-hidden="true">⌕</span>
+        <input id="site-search" class="search search-soon" placeholder="Search…" aria-label="Search stories or authors — coming soon" disabled title="Search is coming soon">
+      </label>
+      <button id="notify-btn" class="header-icon-btn hidden" type="button" title="Notifications" aria-label="Notifications">
+        <span class="avx-notification-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9.5a6 6 0 0 0-12 0c0 7-3 7-3 8.5h18c0-1.5-3-1.5-3-8.5Z"/><path d="M10 21h4"/></svg></span>
+        <i id="notify-badge" class="badge hidden">0</i>
+      </button>
+      <div id="author-menu-wrap" class="author-menu-wrap hidden">
+        <button id="author-avatar-btn" class="author-avatar-btn" type="button" title="Profile menu" aria-label="Profile menu" aria-expanded="false"><span id="author-avatar-content" class="author-avatar-fallback">A</span></button>
+        <div id="author-menu" class="author-menu avx-account-menu hidden" role="menu" aria-label="My account">
+          <div class="avx-account-head">
+            <div id="menu-account-avatar" class="avx-account-avatar"><span>A</span></div>
+            <div class="avx-account-identity"><strong id="menu-profile-name">My Account</strong><span id="menu-profile-handle"></span></div>
           </div>
+          <div class="avx-account-email" id="author-menu-email"></div>
+          <div class="avx-account-divider"></div>
+          <button id="menu-profile" type="button"><span class="avx-account-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c.6-3.6 2.9-5.4 7-5.4s6.4 1.8 7 5.4"/></svg></span><span><b>My Profile</b><small>View and edit your profile</small></span></button>
+          <button id="menu-library" type="button"><span class="avx-account-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5c3.1-.8 5.8-.3 8 1.5v13c-2.2-1.8-4.9-2.3-8-1.5z"/><path d="M20 5.5c-3.1-.8-5.8-.3-8 1.5v13c2.2-1.8 4.9-2.3 8-1.5z"/></svg></span><span><b>My Library</b><small>Your saved stories</small></span></button>
+          <button id="menu-notifications" type="button"><span class="avx-account-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-2.5 7-2.5 8.5h17C20.5 16 18 16 18 9Z"/><path d="M10 21h4"/></svg></span><span><b>Notifications</b><small>Reader updates and activity</small></span><i id="menu-notify-count" class="avx-account-count hidden">0</i></button>
+          <button id="menu-author-center" class="menu-owner" type="button"><span class="avx-account-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 18 1.2-4.2L16.8 2.5l4.7 4.7L9.9 18.8 4 20z"/><path d="m14.8 4.5 4.7 4.7M4 20l5.9-1.2"/></svg></span><span><b>Author Lounge</b><small>Write and manage your stories</small></span></button>
+          <div class="avx-account-divider"></div>
+          <button id="menu-logout" class="avx-account-logout" type="button"><span class="avx-account-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 5H5v14h5M13 8l4 4-4 4M8 12h9"/></svg></span><span><b>Sign Out</b><small>Leave this account</small></span></button>
         </div>
-        <div class="avx-account-email" id="author-menu-email"></div>
-        <div class="avx-account-divider"></div>
-        <button id="menu-profile" type="button"><span class="avx-account-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c.6-3.6 2.9-5.4 7-5.4s6.4 1.8 7 5.4"/></svg></span><span><b>My Profile</b><small>View and edit your profile</small></span></button>
-        <button id="menu-library" type="button"><span class="avx-account-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5c3.1-.8 5.8-.3 8 1.5v13c-2.2-1.8-4.9-2.3-8-1.5z"/><path d="M20 5.5c-3.1-.8-5.8-.3-8 1.5v13c2.2-1.8 4.9-2.3 8-1.5z"/></svg></span><span><b>My Library</b><small>Your saved stories</small></span></button>
-        <button id="menu-notifications" type="button"><span class="avx-account-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-2.5 7-2.5 8.5h17C20.5 16 18 16 18 9Z"/><path d="M10 21h4"/></svg></span><span><b>Notifications</b><small>Reader updates and activity</small></span><i id="menu-notify-count" class="avx-account-count hidden">0</i></button>
-        <button id="menu-author-center" class="menu-owner" type="button"><span class="avx-account-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 18 1.2-4.2L16.8 2.5l4.7 4.7L9.9 18.8 4 20z"/><path d="m14.8 4.5 4.7 4.7M4 20l5.9-1.2"/></svg></span><span><b>Author Lounge</b><small>Write and manage your stories</small></span></button>
-        <div class="avx-account-divider"></div>
-        <button id="menu-logout" class="avx-account-logout" type="button"><span class="avx-account-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 5H5v14h5M13 8l4 4-4 4M8 12h9"/></svg></span><span><b>Sign Out</b><small>Leave this account</small></span></button>
       </div>
-<button id="mobile-ranking-btn" class="header-mobile-ranking" type="button" aria-label="Open Story Ranking"><span class="avx-ranking-book-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 5.5c2.8-.7 5.6-.2 8.5 1.5v12c-2.9-1.7-5.7-2.2-8.5-1.5z"></path><path d="M20.5 5.5c-2.8-.7-5.6-.2-8.5 1.5v12c2.9-1.7 5.7-2.2 8.5-1.5z"></path><path d="M12 7v12"></path></svg></span><span>Ranking</span></button>
-    <button id="reader-btn" class="btn alt" type="button">SIGN IN</button>
+      <button id="reader-btn" class="btn alt" type="button">SIGN IN</button>
+    </div>
   </div>
-</div><div class="adsense-container"><div class="adsense-label">Sponsored</div><!-- Paste Google AdSense code here --></div></header>
+  <div class="adsense-container"><div class="adsense-label">Sponsored</div><!-- Paste Google AdSense code here --></div>
+</header>
 <nav class="avx-mobile-nav" aria-label="Mobile navigation">
   <button type="button" data-mobile-nav="home"><span class="micon avx-3d-icon avx-icon-home" aria-hidden="true"><svg viewBox="0 0 32 32"><path class="icon-back" d="M5 14 16 5l11 9v13H5z"/><path class="icon-page" d="M12 27V17h8v10"/><path class="icon-detail" d="m3.5 14 12.5-10 12.5 10"/></svg></span>Home</button>
   <button type="button" data-mobile-nav="ranking"><span class="micon"><span class="avx-ranking-book-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 5.5c2.8-.7 5.6-.2 8.5 1.5v12c-2.9-1.7-5.7-2.2-8.5-1.5z"></path><path d="M20.5 5.5c-2.8-.7-5.6-.2-8.5 1.5v12c2.9-1.7 5.7-2.2 8.5-1.5z"></path><path d="M12 7v12"></path></svg></span></span>Ranking</button>
@@ -7788,15 +7903,38 @@ body.avx-overlay-active {
 </section>
 </main>
 
-<footer>
+<footer class="avx-sketch-footer">
   <div class="container">
     <div class="footer-grid">
-      <div><h3>AVANITAXX STORIES</h3><p>A home for stories, imagination, and the voices behind every page.</p><p style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#c5aa96">Official Website • Est. 2026</p></div>
-      <div><h3>Explore</h3><a href="#home">Home</a><br><a href="#recent">Recent Books</a><br><a href="#featured-books">Featured Stories</a><br><a class="footer-link-btn" href="./about.html">About Avanitaxx Stories</a></div>
-      <div><h3>Policies</h3><a class="footer-link-btn" href="./terms-and-conditions.html">Terms &amp; Conditions</a><br><a class="footer-link-btn" href="./privacy-policy.html">Privacy Policy</a><br><button id="footer-copyright" class="footer-link-btn" type="button">Copyright / Content Policy</button><br><a class="footer-link-btn" href="./terms-and-conditions.html#community-guidelines">Community Guidelines</a><br><a class="footer-link-btn" href="./cookie-policy.html">Cookie Policy</a><br><button id="footer-cookie-settings" class="footer-link-btn" type="button">Cookie Settings</button></div>
-      <div><h3>Help &amp; Contact</h3><button id="footer-contact" class="footer-link-btn" type="button">Contact / Report</button><br><button id="footer-author-hub" class="footer-link-btn" type="button">Author Hub</button><br><br><button id="footer-write" class="btn alt" type="button">Author Home</button></div>
+      <div class="avx-footer-brand">
+        <h3>AVANITAXX STORIES</h3>
+        <p>A home for stories, imagination, and the voices behind every page.</p>
+        <p class="avx-footer-tagline">Official Website • Est. 2026</p>
+      </div>
+      <div>
+        <h3>Open the Site</h3>
+        <a href="#home">Home</a><br>
+        <a href="#featured-books">Featured Stories</a><br>
+        <a href="#recent">Recent Books</a><br>
+        <a href="#top-picks-section">Top Picks For You</a>
+      </div>
+      <div>
+        <h3>Writers / Authors</h3>
+        <button id="footer-author-hub" class="footer-link-btn" type="button">Author Hub</button><br>
+        <button id="footer-write" class="btn alt" type="button">Writer's Lounge</button>
+      </div>
+      <div>
+        <h3>Information &amp; Support</h3>
+        <a class="footer-link-btn" href="./terms-and-conditions.html">Terms</a><br>
+        <a class="footer-link-btn" href="./privacy-policy.html">Privacy</a><br>
+        <a class="footer-link-btn" href="./about.html">About</a><br>
+        <button id="footer-contact" class="footer-link-btn" type="button">Contact / Support</button>
+      </div>
     </div>
-    <div class="copyright"><span>AVANITAXX STORIES — OFFICIAL WEBSITE</span><span>© 2026 Avanitaxx Stories. All Rights Reserved.</span></div>
+    <div class="copyright">
+      <span>AVANITAXX STORIES — OFFICIAL WEBSITE</span>
+      <span>© 2026 Avanitaxx Stories. All Rights Reserved.</span>
+    </div>
   </div>
   <div class="adsense-container"><div class="adsense-label">Sponsored</div></div>
 </footer>
@@ -10651,6 +10789,7 @@ function bindStatic(){
   byId('footer-write')?.addEventListener('click',openAuthorHome);
   byId('reader-btn')?.addEventListener('click',async()=>{await refreshSession();session?showAccount():openAuth('reader')});
   byId('notify-btn')?.addEventListener('click',openNotifications);
+  byId('nav-notifications-btn')?.addEventListener('click',()=>byId('notify-btn')?.click());
   const avatar=byId('author-avatar-btn'),menu=byId('author-menu');
   if(avatar)avatar.onclick=e=>{e.preventDefault();e.stopPropagation();menu?.classList.toggle('hidden');avatar.setAttribute('aria-expanded',String(!menu?.classList.contains('hidden')))};
   document.addEventListener('click',e=>{if(!e.target.closest('#author-menu-wrap')){menu?.classList.add('hidden');avatar?.setAttribute('aria-expanded','false')}});
