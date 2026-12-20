@@ -7492,6 +7492,79 @@ body.avx-story-standalone #overlay.reader-overlay .reader-scroll{
 }
 </style>
 
+
+<style id="avx-single-overlay-window-fix-v3">
+html { scrollbar-gutter: stable; }
+body.avx-overlay-active {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+#overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  display: none;
+  padding: clamp(10px, 2vh, 24px) !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  background: rgba(28, 19, 15, .94) !important;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+#overlay.open {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#overlay.open > .panel,
+#overlay.open > .modal,
+#overlay.open > .rank-panel,
+#overlay.open > .feature-modal,
+#overlay.open > .global-search-panel,
+#overlay.open > .policy-panel,
+#overlay.open > .crop-modal,
+#overlay.open > .author-hub-panel,
+#overlay.open > .lounge-panel,
+#overlay.open > .community-messenger,
+#overlay.open > .avx-live-modal,
+#overlay.open > .home-pop,
+#overlay.open > .author-social-shell {
+  box-sizing: border-box !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  scrollbar-gutter: stable;
+}
+#overlay.open > .panel,
+#overlay.open > .author-social-shell {
+  width: min(1480px, calc(100vw - 32px)) !important;
+  max-width: 1480px !important;
+}
+#overlay.open > .panel {
+  min-height: 0 !important;
+}
+#overlay.open > .author-social-shell {
+  min-height: 0 !important;
+}
+#overlay .avx-window-tools,
+#overlay .avx-window-minimized-host {
+  display: none !important;
+}
+@media (max-width: 700px) {
+  #overlay { padding: 8px !important; }
+  #overlay.open > .panel,
+  #overlay.open > .modal,
+  #overlay.open > .rank-panel,
+  #overlay.open > .author-social-shell {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 16px) !important;
+    border-radius: 16px !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header class="site-header"><div class="container nav">
@@ -7506,7 +7579,6 @@ body.avx-story-standalone #overlay.reader-overlay .reader-scroll{
 </a>
   <nav class="navlinks" aria-label="Primary navigation">
   <a class="toffee-nav-active" href="#home"><span class="nav-glyph avx-3d-icon avx-icon-home" aria-hidden="true"><svg viewBox="0 0 32 32"><path class="icon-back" d="M5 14 16 5l11 9v13H5z"/><path class="icon-page" d="M12 27V17h8v10"/><path class="icon-detail" d="m3.5 14 12.5-10 12.5 10"/></svg></span> Home</a>
-  <button id="nav-browse-btn" type="button"><span class="nav-glyph avx-3d-icon avx-icon-browse" aria-hidden="true"><svg viewBox="0 0 32 32"><path class="icon-back" d="M5 7.5c4.2-1.2 7.8-.5 11 2v17c-3.2-2.5-6.8-3.2-11-2z"/><path class="icon-page" d="M27 7.5c-4.2-1.2-7.8-.5-11 2v17c3.2-2.5 6.8-3.2 11-2z"/><path class="icon-detail" d="M16 9.5v17"/><circle class="icon-lens" cx="23.5" cy="9" r="4.2"/><path class="icon-detail" d="m26.5 12 3 3"/></svg></span> Browse</button>
   <button id="nav-ranking-btn" type="button"><span class="avx-ranking-book-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 5.5c2.8-.7 5.6-.2 8.5 1.5v12c-2.9-1.7-5.7-2.2-8.5-1.5z"></path><path d="M20.5 5.5c-2.8-.7-5.6-.2-8.5 1.5v12c2.9-1.7 5.7-2.2 8.5-1.5z"></path><path d="M12 7v12"></path></svg></span> Ranking</button>
 </nav>
   <div class="nav-actions">
@@ -7537,7 +7609,6 @@ body.avx-story-standalone #overlay.reader-overlay .reader-scroll{
 </div><div class="adsense-container"><div class="adsense-label">Sponsored</div><!-- Paste Google AdSense code here --></div></header>
 <nav class="avx-mobile-nav" aria-label="Mobile navigation">
   <button type="button" data-mobile-nav="home"><span class="micon avx-3d-icon avx-icon-home" aria-hidden="true"><svg viewBox="0 0 32 32"><path class="icon-back" d="M5 14 16 5l11 9v13H5z"/><path class="icon-page" d="M12 27V17h8v10"/><path class="icon-detail" d="m3.5 14 12.5-10 12.5 10"/></svg></span>Home</button>
-  <button type="button" data-mobile-nav="browse"><span class="micon avx-3d-icon avx-icon-browse" aria-hidden="true"><svg viewBox="0 0 32 32"><path class="icon-back" d="M5 7.5c4.2-1.2 7.8-.5 11 2v17c-3.2-2.5-6.8-3.2-11-2z"/><path class="icon-page" d="M27 7.5c-4.2-1.2-7.8-.5-11 2v17c3.2-2.5 6.8-3.2 11-2z"/><path class="icon-detail" d="M16 9.5v17"/><circle class="icon-lens" cx="23.5" cy="9" r="4.2"/><path class="icon-detail" d="m26.5 12 3 3"/></svg></span>Browse</button>
   <button type="button" data-mobile-nav="ranking"><span class="micon"><span class="avx-ranking-book-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 5.5c2.8-.7 5.6-.2 8.5 1.5v12c-2.9-1.7-5.7-2.2-8.5-1.5z"></path><path d="M20.5 5.5c-2.8-.7-5.6-.2-8.5 1.5v12c2.9-1.7 5.7-2.2 8.5-1.5z"></path><path d="M12 7v12"></path></svg></span></span>Ranking</button>
   <button type="button" data-mobile-nav="chat" aria-label="Open Community Chat"><span class="micon">💬</span>Chat</button>
 </nav>
@@ -7672,7 +7743,7 @@ body.avx-story-standalone #overlay.reader-overlay .reader-scroll{
 
       <section class="legacy-home-section section genre-library" id="recent">
         <div class="container">
-          <div class="genre-library-head"><div><div class="kicker">Published Books</div><h2>Explore by Genre</h2><p>Find your next story by the world you want to enter.</p></div><div class="genre-library-actions"><div class="genre-hint">SWIPE TO EXPLORE <span>→</span></div><a class="toffee-view-all" href="#recent" data-view-all="genres">View all <span>›</span></a></div></div>
+          <div class="genre-library-head"><div><div class="kicker">Published Books</div><h2>Explore by Genre</h2><p>Find your next story by the world you want to enter.</p></div><div class="genre-library-actions"><div class="genre-hint">SWIPE TO EXPLORE <span>→</span></div></div></div>
           <div id="genre-shelves" class="genre-shelves"><div class="empty">Loading published books…</div></div>
         </div>
       </section>
@@ -7692,31 +7763,7 @@ body.avx-story-standalone #overlay.reader-overlay .reader-scroll{
         <div class="container"><div class="section-head"><div><div class="kicker">Featured Creator</div><h2>In the spotlight</h2><p>Only selected authors appear here. Everyone else stays in the Author Hub.</p></div></div><div id="featured-author-card"></div></div>
       </section>
       <section class="legacy-home-section section avx-feature-shell" id="avx-author-features" aria-label="Author Center"><div class="container"><div id="avx-author-phase2"></div></div></section>
-
-      <section class="avx-reader-corner" id="reader-corner" aria-label="Readers community">
-        <div class="avx-reader-corner-head">
-          <div>
-            <div class="kicker">A COMMUNITY FOR READERS</div>
-            <h2>Stories are better when shared.</h2>
-            <p>Find your next favorite, share what moved you, and meet readers who love the same kind of stories.</p>
-          </div>
-          <button class="avx-community-join" id="reader-corner-join" type="button">JOIN THE CONVERSATION <span>↗</span></button>
-        </div>
-        <div class="avx-reader-corner-grid">
-          <button class="avx-reader-corner-card" id="reader-corner-chat" type="button">
-            <span class="avx-corner-icon">☏</span><span class="avx-corner-copy"><b>Community Chat</b><small>Talk about stories and meet fellow readers.</small></span><span class="avx-corner-arrow">↗</span>
-          </button>
-          <a class="avx-reader-corner-card" href="#top-picks-section">
-            <span class="avx-corner-icon">♡</span><span class="avx-corner-copy"><b>Discover & React</b><small>Explore reader picks, then leave a comment or reaction.</small></span><span class="avx-corner-arrow">↗</span>
-          </a>
-          <button class="avx-reader-corner-card" id="reader-corner-notes" type="button">
-            <span class="avx-corner-icon">✎</span><span class="avx-corner-copy"><b>From the Story Desk</b><small>Read announcements, notes, and behind-the-scenes updates.</small></span><span class="avx-corner-arrow">↗</span>
-          </button>
-        </div>
-        <div class="avx-reader-corner-foot">READ • REACT • CONNECT <span>—</span> YOUR PLACE IN THE STORY COMMUNITY</div>
-      </section>
-
-      <section class="home-community-strip avx-restored-tools" aria-label="Community tools">
+<section class="home-community-strip avx-restored-tools" aria-label="Community tools">
         <div class="home-community-grid">
           <button class="home-community-card" id="home-notes-btn" type="button">
             <span class="home-community-icon" aria-hidden="true">✎</span>
@@ -7798,44 +7845,23 @@ const safeHtml=s=>window.DOMPurify?DOMPurify.sanitize(String(s||''),{USE_PROFILE
 const looksHtml=s=>/<\/?[a-z][\s\S]*>/i.test(String(s||''));
 const renderContent=s=>looksHtml(s)?safeHtml(s):String(s||'').split(/\n\s*\n/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
 const formatDate=s=>{try{return new Date(s).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch{return ''}};
-function avxAddWindowControls(root){
-  if(!root)return;
-  if(root.id==='overlay'&&root.classList.contains('reader-overlay')){
-    root.querySelectorAll('.avx-window-tools,.avx-window-minimized-host').forEach(el=>el.remove());
-    root.classList.remove('avx-window-minimized');
-    root.removeAttribute('data-avx-window-ready');
-    return;
+function open(html,cls=''){
+  overlay.innerHTML=html;
+  overlay.className='open '+cls;
+  overlay.setAttribute('aria-hidden','false');
+  document.body.classList.add('avx-overlay-active');
+}
+function close(){
+  overlay.className='';
+  overlay.innerHTML='';
+  overlay.setAttribute('aria-hidden','true');
+  document.body.classList.remove('avx-overlay-active','avx-tools-modal-open','avx-story-standalone');
+  avxSetNonHomeToolsHidden(false);
+  if(location.search.includes('story=')||location.search.includes('author=')){
+    history.replaceState(null,'',location.pathname);
+    resetSEO();
   }
-  if(root.dataset.avxWindowReady==='1')return;
-  const shell=root.querySelector(':scope > .panel, :scope > .modal, :scope > .reader, :scope > .rank-panel, :scope > .feature-modal, :scope > .global-search-panel, :scope > .policy-panel, :scope > .crop-modal, :scope > .author-hub-panel, :scope > .lounge-panel, :scope > .community-messenger, :scope > .avx-live-modal, :scope > .home-pop, :scope > .author-social-shell')||root.firstElementChild;
-  if(!shell||shell.dataset.avxWindowShell==='1')return;
-  /* The promotional pop-ad has only its own close/read actions; no window controls. */
-  if(shell.classList.contains('home-pop')){root.dataset.avxWindowReady='1';return;}
-  const looksLikeWindow=['panel','modal','reader','rank-panel','feature-modal','global-search-panel','policy-panel','crop-modal','author-hub-panel','lounge-panel','community-messenger','fb-notes-panel','avx-live-modal','home-pop','author-social-shell'].some(c=>shell.classList.contains(c));
-  if(!looksLikeWindow)return;
-  shell.dataset.avxWindowShell='1';shell.classList.add('avx-window-shell');
-  const tools=document.createElement('div');tools.className='avx-window-tools';
-  tools.innerHTML='<button type="button" class="avx-window-tool avx-win-min" title="Minimize" aria-label="Minimize">−</button><button type="button" class="avx-window-tool avx-win-max" title="Maximize" aria-label="Maximize">□</button>';
-  shell.appendChild(tools);
-  const host=document.createElement('div');host.className='avx-window-minimized-host';
-  host.innerHTML='<button type="button" class="avx-window-restore">RESTORE WINDOW</button>';shell.parentElement?.appendChild(host);
-  const overlayRoot=root;
-  tools.querySelector('.avx-win-min').onclick=()=>{overlayRoot.classList.add('avx-window-minimized');overlayRoot.setAttribute('aria-hidden','true')};
-  host.querySelector('.avx-window-restore').onclick=()=>{overlayRoot.classList.remove('avx-window-minimized');overlayRoot.setAttribute('aria-hidden','false')};
-  tools.querySelector('.avx-win-max').onclick=()=>{
-    const max=shell.classList.toggle('avx-window-maximized');
-    const b=tools.querySelector('.avx-win-max');b.textContent=max?'❐':'□';b.title=max?'Restore Down':'Maximize';b.setAttribute('aria-label',b.title);
-  };
-  root.dataset.avxWindowReady='1';
 }
-function avxObserveWindow(){
-  avxAddWindowControls(overlay);
-  const obs=new MutationObserver(()=>avxAddWindowControls(overlay));
-  obs.observe(overlay,{childList:true,subtree:true});
-  setTimeout(()=>obs.disconnect(),1200);
-}
-function open(html,cls=''){overlay.innerHTML=html;overlay.className='open '+cls;overlay.setAttribute('aria-hidden','false');avxObserveWindow()}
-function close(){overlay.className='';overlay.innerHTML='';overlay.setAttribute('aria-hidden','true');document.body.classList.remove('avx-tools-modal-open','avx-story-standalone');avxSetNonHomeToolsHidden(false);if(location.search.includes('story=')||location.search.includes('author=')){history.replaceState(null,'',location.pathname);resetSEO()}}
 function notice(id,text,ok=false){const e=typeof id==='string'?document.getElementById(id):id;if(!e)return;e.textContent=text;e.className='status show '+(ok?'ok':'err')}
 function isTestStory(s){return /^(test|test book|sample book|demo book|untitled story)(\s*\d+)?$/i.test(String(s?.title||'').trim())}
 async function refreshSession(){const {data}=await sb.auth.getSession();session=data.session||null;updateAuthUI();return session}
@@ -8700,7 +8726,7 @@ function renderReader(restoreScroll=true){
     const settings=readerSettings();const root=document.createElement('div');root.className=`reader book-reader ${settings.theme==='dark'?'dark-mode':''} ${settings.theme==='sepia'?'sepia-mode':''} reader-scroll-mode`;root.style.setProperty('--reader-font-size',settings.size+'px');
     const items=currentStory.compilation_stories||[];
     root.innerHTML=`<div class="reader-book-shell"><div class="reader-book-top"><div class="reader-book-bar"><div><div class="reader-book-kicker">AVANITAXX STORIES · COMPILATION</div><div class="reader-book-title">${esc(currentStory.title)}</div><div class="compilation-badge">${items.length} ${items.length===1?'STORY':'STORIES'}</div></div><div class="reader-tools"><span class="reader-settings-note">COLLECTION · NO DUPLICATE TEXT</span><button class="reader-tool ${settings.theme==='light'?'active':''}" id="reader-light" type="button">☼ LIGHT</button><button class="reader-tool ${settings.theme==='sepia'?'active':''}" id="reader-sepia" type="button">▤ SEPIA</button><button class="reader-tool ${settings.theme==='dark'?'active':''} theme-dark" id="reader-dark" type="button">☾ DARK</button><button class="reader-tool" id="reader-size-down">A−</button><span class="reader-settings-note" id="reader-size-label">${settings.size}px</span><button class="reader-tool" id="reader-size-up">A+</button><button class="reader-tool" id="reader-bookmark">☆ BOOKMARK</button><button class="reader-tool" id="close-reader">× CLOSE</button></div></div></div><main class="reader-scroll" id="reader-scroll"><article class="reader-scroll-page"><div class="compilation-reader-note">${esc(currentStory.description||'A collection of published stories. Each story remains its own original book; this compilation only links to the originals.')}</div><div class="compilation-reader-list">${items.length?items.map((story,i)=>`<article class="compilation-reader-item"><div>${story.cover_url?`<img class="compilation-reader-cover" src="${esc(story.cover_url)}" alt="${esc(story.title)} cover">`:`<div class="compilation-reader-cover cover-fallback">${esc(story.title)}</div>`}</div><div><div class="compilation-reader-title">${i+1}. ${esc(story.title)}</div><div class="compilation-reader-desc">${esc(String(story.description||'').replace(/<[^>]*>/g,'').slice(0,220))}</div>${Array.isArray(story.tags)&&story.tags.length?`<div class="meta" style="margin-top:6px">${esc(story.tags.slice(0,4).join(' · '))}</div>`:''}</div><button class="btn read-compilation-story" data-slug="${esc(story.share_slug||story.id)}" type="button">READ STORY →</button></article>`).join(''):'<div class="reader-page-empty">No published books have been added to this compilation yet.</div>'}</div></article></main></div>`;
-    const overlay=document.getElementById('overlay');overlay.innerHTML='';overlay.appendChild(root);overlay.className='open reader-overlay';overlay.setAttribute('aria-hidden','false');avxObserveWindow();
+    const overlay=document.getElementById('overlay');overlay.innerHTML='';overlay.appendChild(root);overlay.className='open reader-overlay';overlay.setAttribute('aria-hidden','false');document.body.classList.add('avx-overlay-active');
     document.getElementById('close-reader').onclick=()=>close();document.getElementById('reader-light').onclick=()=>{settings.theme='light';saveReaderSettings(settings);renderReader(true)};document.getElementById('reader-sepia').onclick=()=>{settings.theme='sepia';saveReaderSettings(settings);renderReader(true)};document.getElementById('reader-dark').onclick=()=>{settings.theme='dark';saveReaderSettings(settings);renderReader(true)};document.getElementById('reader-size-down').onclick=()=>{settings.size=Math.max(16,settings.size-1);saveReaderSettings(settings);renderReader(true)};document.getElementById('reader-size-up').onclick=()=>{settings.size=Math.min(30,settings.size+1);saveReaderSettings(settings);renderReader(true)};root.querySelectorAll('.read-compilation-story').forEach(b=>b.onclick=()=>openPublicStory(b.dataset.slug));return;
   }
   const c=currentStory.chapters[currentChapter]||{title:'Chapter 1',content:''};
@@ -8727,7 +8753,7 @@ function renderReader(restoreScroll=true){
   </div>`;
 
   const overlay=document.getElementById('overlay');
-  overlay.innerHTML='';overlay.appendChild(root);overlay.className='open reader-overlay';overlay.setAttribute('aria-hidden','false');avxObserveWindow();
+  overlay.innerHTML='';overlay.appendChild(root);overlay.className='open reader-overlay';overlay.setAttribute('aria-hidden','false');document.body.classList.add('avx-overlay-active');
 
   const sc=root.querySelector('#reader-scroll');
   const progress=getReaderProgress(currentStory.id);
@@ -9254,6 +9280,7 @@ function avxSocialRowsHtml(links){
   </div>`).join('');
 }
 async function openProfileEditor(){
+  const returnToAuthorLounge=!!document.querySelector('#overlay .writer-lounge');
   await refreshSession();
   if(!session){openAuth('reader');return}
   const ownerId=session.user.id;
@@ -9301,7 +9328,7 @@ async function openProfileEditor(){
     <div class="avx-profile-editor-section"><div class="avx-profile-section-title">Your published books <span>02</span></div><div class="avx-profile-mini-books">${storyCards}</div><div class="avx-profile-data-note">Statistics are read from your existing stories, follows, and owner timeline records. Only published stories are included in the book and read totals.</div></div>
     <div class="avx-profile-editor-actions"><button class="btn alt" id="preview-profile" type="button">PREVIEW SAVED PUBLIC PROFILE</button><button class="btn" id="save-profile" type="button">SAVE PROFILE</button></div>
   </div>`);
-  document.getElementById('profile-close').onclick=close;
+  document.getElementById('profile-close').onclick=()=>{if(returnToAuthorLounge){openAuthorHome()}else{close()}};
   const socialBox=document.getElementById('social-links-editor');
   const bindSocialDelete=row=>row.querySelector('.social-delete')?.addEventListener('click',()=>row.remove());
   document.getElementById('add-social-link').onclick=()=>{const wrap=document.createElement('div');wrap.innerHTML=avxSocialRowsHtml([{platform:'Facebook',url:''}]);const row=wrap.firstElementChild;if(row){socialBox.appendChild(row);bindSocialDelete(row)}};
@@ -10534,20 +10561,6 @@ async function openGlobalSearch(rawQuery){
   }
 }
 
-async function openBrowsePanel(){
-  const genres=['Romance','Fantasy','Paranormal','Vampire','Mafia','Contemporary','Historical','Mystery','Thriller','Science Fiction','Adventure','Teen Fiction','New Adult','Short Story','Poetry','Horror','Humor','Fanfiction'];
-  open(`<div class="modal avx-browse-modal"><button class="close" id="browse-close" type="button">×</button><div class="kicker">AVANITAXX STORIES</div><h2>Browse Stories</h2><p class="meta">Explore published books by genre, reading status, series, and discovery shelves.</p><div class="avx-browse-block"><div class="avx-browse-label">DISCOVER</div><div class="avx-browse-actions"><button data-browse-type="published">Published Books</button><button data-browse-type="top-picks">Top Picks For You</button><button data-browse-type="next-read">Your Next Read</button><button data-browse-type="series">Series Novels</button><button data-browse-type="completed">Completed Stories</button><button data-browse-type="ongoing">Ongoing Stories</button></div></div><div class="avx-browse-block"><div class="avx-browse-label">GENRES</div><div class="avx-genre-grid">${genres.map(g=>`<button data-browse-genre="${esc(g)}">${esc(g)}</button>`).join('')}</div></div></div>`,'avx-browse-overlay');
-  document.getElementById('browse-close')?.addEventListener('click',close);
-  document.querySelectorAll('[data-browse-type]').forEach(b=>b.addEventListener('click',()=>{const type=b.dataset.browseType;close();openAllStories(type)}));
-  document.querySelectorAll('[data-browse-genre]').forEach(b=>b.addEventListener('click',async()=>{const genre=b.dataset.browseGenre;close();await openGenreStories(genre)}));
-}
-async function openGenreStories(genre){
-  try{
-    const stories=(await getPublished()).filter(s=>storyHasGenre(s,String(genre).toLowerCase()));
-    open(`<div class="modal all-stories-modal"><button class="close" id="genre-close" type="button">×</button><div class="kicker">BROWSE BY GENRE</div><h2>${esc(genre)}</h2><p class="meta">Published books tagged for this genre.</p><div class="all-stories-grid">${stories.length?stories.map(s=>coverOnlyCard(s,`${Number(s.views||0).toLocaleString()} reads`)).join(''):'<div class="empty">No published books found in this genre yet.</div>'}</div></div>`,'all-stories-overlay');
-    document.getElementById('genre-close')?.addEventListener('click',close);bindStoryCards();
-  }catch(e){alert('Could not load this genre right now.');console.error(e)}
-}
 function getReaderSignals(stories){
   const ids=new Set();
   try{
@@ -10613,9 +10626,8 @@ async function openAllStories(type='published'){
 }
 
 function bindToffeeHome(){
-  document.getElementById('home-sidebar-browse')?.addEventListener('click',openBrowsePanel);
   document.getElementById('home-sidebar-ranking')?.addEventListener('click',()=>document.getElementById('nav-ranking-btn')?.click());
-  document.querySelectorAll('.toffee-view-all[data-view-all]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const type=a.dataset.viewAll;if(type==='genres'){openBrowsePanel();return}openAllStories(type)}));
+  document.querySelectorAll('.toffee-view-all[data-view-all]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const type=a.dataset.viewAll;if(type==='genres'){return}openAllStories(type)}));
 }
 
 function bindStatic(){
@@ -10645,7 +10657,6 @@ function bindStatic(){
   byId('menu-author-center')?.addEventListener('click',()=>{menu?.classList.add('hidden');openAuthorHome()});
   byId('menu-library')?.addEventListener('click',()=>{menu?.classList.add('hidden');openMyLibrary()});
   byId('menu-profile')?.addEventListener('click',()=>{menu?.classList.add('hidden');if(session)openProfileEditor();else openAuth('reader')});
-  byId('nav-browse-btn')?.addEventListener('click',openBrowsePanel);
   byId('menu-notifications')?.addEventListener('click',()=>{menu?.classList.add('hidden');openNotifications()});
   byId('menu-logout')?.addEventListener('click',()=>{menu?.classList.add('hidden');logout()});
   byId('nav-author-hub-btn')?.addEventListener('click',()=>{ if(session) openAuthorHome(); else openAuth('author'); });
@@ -11762,7 +11773,7 @@ const st=document.createElement('style');st.textContent=`
   };
 })();
 </script>
-<script>document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mobile-nav]');if(!b)return;const type=b.dataset.mobileNav;document.querySelectorAll('.avx-mobile-nav button').forEach(x=>x.classList.toggle('active',x===b));if(type==='home'){window.scrollTo({top:0,behavior:'smooth'});return}if(type==='browse'){window.openBrowsePanel?.();return}if(type==='ranking'){document.getElementById('nav-ranking-btn')?.click();return}
+<script>document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mobile-nav]');if(!b)return;const type=b.dataset.mobileNav;document.querySelectorAll('.avx-mobile-nav button').forEach(x=>x.classList.toggle('active',x===b));if(type==='home'){window.scrollTo({top:0,behavior:'smooth'});return}if(type==='ranking'){document.getElementById('nav-ranking-btn')?.click();return}
 if(type==='chat'){document.getElementById('home-chat-btn')?.click();return}});</script>
 
 <script id="avx-home-tools-only-request-js">
