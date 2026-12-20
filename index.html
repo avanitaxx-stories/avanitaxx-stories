@@ -7452,6 +7452,51 @@ body.avx-story-standalone #overlay.reader-overlay .reader-scroll{
 #top-picks-section #top-picks-books .story-card.read-story .card-body{display:none!important}
 </style>
 
+
+<style id="avx-desktop-discovery-width-alignment-v1">
+/* ===== DESKTOP: MATCH DISCOVERY SHELF WIDTHS TO FEATURED STORIES ===== */
+@media (min-width: 1200px) {
+  #home .toffee-primary-column {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  #home #featured-books,
+  #home #top-picks-section,
+  #home #next-read-section {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Keep the hand-drawn 17-book arrangement, but use the full shelf width
+     instead of a narrow fixed-width strip on large desktop screens. */
+  #home #top-picks-books.avx-top-picks-layout {
+    display: grid !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: minmax(0, 1fr) !important;
+    grid-template-columns: none !important;
+    grid-template-rows: repeat(2, clamp(105px, 10vw, 145px)) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    gap: 9px !important;
+    padding: 5px 3px 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  #home #top-picks-books.avx-top-picks-layout .avx-top-pick-item {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header class="site-header"><div class="container nav">
