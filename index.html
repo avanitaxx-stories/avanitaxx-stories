@@ -1,4 +1,4 @@
-<!doctype html>
+ <!doctype html>
 <html lang="en">
 <head>
 <link rel="manifest" href="./manifest.json">
@@ -13196,6 +13196,50 @@ if(type==='chat'){document.getElementById('home-chat-btn')?.click();return}});</
  });
 })();
 </script>
+
+
+<script id="avx-global-author-navigation-click-fix">
+(function(){
+  if(window.__avxGlobalAuthorNavBound)return;
+  window.__avxGlobalAuthorNavBound=true;
+  document.addEventListener('click',async function(e){
+    const button=e.target.closest?.('#avx-global-author-nav button');
+    if(!button)return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const id=button.id;
+    document.querySelectorAll('#avx-global-author-nav button').forEach(x=>x.classList.toggle('active',x===button));
+    if(id==='avx-author-home'){
+      const overlay=document.getElementById('overlay');
+      if(overlay?.classList.contains('open'))close();
+      window.scrollTo({top:0,behavior:'smooth'});
+      return;
+    }
+    // Open the author workspace first; its original handlers are only initialized
+    // after the workspace has been rendered, so the global dock must not depend on them.
+    if(!document.querySelector('#overlay.open .writer-lounge')){
+      await openAuthorHome();
+      if(!document.querySelector('#overlay.open .writer-lounge'))return;
+    }
+    if(id==='avx-author-writer'){
+      document.getElementById('dash-list')?.scrollIntoView({behavior:'smooth',block:'start'});
+    }else if(id==='avx-author-dashboard'){
+      openWriterAnalytics();
+    }else if(id==='avx-author-profile'){
+      openWriterProfileCenter();
+    }
+  },true);
+})();
+</script>
+<style id="avx-hide-duplicate-header-actions-on-mobile">
+@media(max-width:760px){
+  /* Keep profile and notification controls on desktop; mobile uses the bottom dock. */
+  #author-menu-wrap,
+  #author-avatar-btn,
+  #nav-notifications-btn,
+  #notify-btn{display:none!important}
+}
+</style>
 
 </body>
 </html>
