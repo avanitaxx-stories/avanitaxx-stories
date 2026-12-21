@@ -9130,20 +9130,113 @@ async function openAuthorHome(){
 }
 
 async function openAuthorWalletTab(){
-  await refreshSession();if(!session){openAuth('author');return}
+  await refreshSession();
+  if(!session){openAuth('author');return}
   const main=document.querySelector('.writer-main');if(!main)return;
   document.querySelectorAll('.writer-side-btn').forEach(x=>x.classList.remove('active'));
   document.getElementById('wl-wallet')?.classList.add('active');
+  const php=n=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(n||0));
+  const safe=(v)=>typeof esc==='function'?esc(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   main.innerHTML=`<div class="writer-topbar"><div><div class="writer-kicker">AVANITAXX STORIES · CREATOR WALLET</div><div class="writer-title">Coins & Earnings</div><div class="writer-subtitle">Manage reader coins, chapter unlocks, author earnings, withdrawals, and transaction records.</div></div><button class="writer-action" id="wallet-back" type="button">← OVERVIEW</button></div>
-  <div class="avx-wallet-tabs" role="tablist" aria-label="Wallet sections">${['MY WALLET','TOP-UP COINS','UNLOCKED CHAPTERS','EARNINGS','WITHDRAW','HISTORY'].map((x,i)=>`<button type="button" class="avx-wallet-tab ${i===0?'active':''}" data-wallet-tab="${i}">${x}</button>`).join('')}</div>
-  <section class="avx-wallet-panel" data-wallet-panel="0"><div class="avx-wallet-grid"><article class="avx-wallet-card"><small>COIN BALANCE</small><strong>—</strong><p>Live balance will appear after the secure wallet service is enabled.</p></article><article class="avx-wallet-card"><small>COIN VALUE</small><strong>₱0.10</strong><p>1 Coin = ₱0.10. This is the displayed conversion rate.</p></article><article class="avx-wallet-card"><small>PAYMENT STATUS</small><strong>Not active</strong><p>No payment has been collected or credited.</p></article></div></section>
-  <section class="avx-wallet-panel hidden" data-wallet-panel="1"><h3>Top-up Coins</h3><p>Choose a coin package once the verified payment provider is connected.</p><label for="avx-coin-package">COIN PACKAGE</label><select id="avx-coin-package" class="field"><option value="">Select a package</option><option value="50">50 Coins · ₱5.00</option><option value="100">100 Coins · ₱10.00</option><option value="250">250 Coins · ₱25.00</option><option value="500">500 Coins · ₱50.00</option></select><button class="btn" type="button" disabled>TOP UP — NOT AVAILABLE YET</button><p class="avx-wallet-note">Top-up is disabled until a real payment gateway and server-side payment verification are configured. This page will never add coins by itself.</p></section>
-  <section class="avx-wallet-panel hidden" data-wallet-panel="2"><h3>Unlocked Chapters</h3><p>Your purchased chapters will appear here after secure unlock processing is enabled.</p><div class="avx-wallet-empty">No unlock history is available yet.</div></section>
-  <section class="avx-wallet-panel hidden" data-wallet-panel="3"><div class="avx-wallet-grid"><article class="avx-wallet-card"><small>TOTAL EARNINGS</small><strong>—</strong><p>Waiting for verified chapter purchases.</p></article><article class="avx-wallet-card"><small>AVAILABLE BALANCE</small><strong>—</strong><p>Calculated by the server after platform share and payout rules are finalized.</p></article><article class="avx-wallet-card"><small>PENDING EARNINGS</small><strong>—</strong><p>Verified earnings will be listed here.</p></article></div><div class="avx-wallet-empty">Earnings history is not connected yet.</div></section>
-  <section class="avx-wallet-panel hidden" data-wallet-panel="4"><h3>Withdraw Earnings</h3><p>Minimum withdrawal: ₱50.00. Payout requests will be enabled after payout verification and monthly payout rules are configured.</p><label for="avx-withdraw-method">PAYOUT METHOD</label><select id="avx-withdraw-method" class="field"><option value="">Select a method</option><option>GCash</option><option>PayPal</option></select><label for="avx-withdraw-amount">AMOUNT (PHP)</label><input id="avx-withdraw-amount" class="field" type="number" min="50" step="0.01" placeholder="50.00"><button class="btn" type="button" disabled>SUBMIT WITHDRAWAL — NOT AVAILABLE YET</button><p class="avx-wallet-note">No payout request or transfer can be made from this preview.</p></section>
-  <section class="avx-wallet-panel hidden" data-wallet-panel="5"><h3>Transaction History</h3><div class="avx-wallet-empty">Coin purchases, chapter unlocks, earnings, refunds, and payout status will appear here when the secure ledger is connected.</div></section>`;
+  <div class="avx-wallet-tabs" role="tablist" aria-label="Wallet sections">${['MY WALLET','TOP-UP COINS','UNLOCKED CHAPTERS','EARNINGS','WITHDRAW','HISTORY'].map((x,i)=>`<button type="button" class="avx-wallet-tab ${i===0?'active':''}" data-wallet-tab="${i}" role="tab" aria-selected="${i===0?'true':'false'}">${x}</button>`).join('')}</div>
+  <section class="avx-wallet-panel" data-wallet-panel="0"><div class="avx-wallet-grid"><article class="avx-wallet-card"><small>COIN BALANCE</small><strong id="wallet-live-balance">Loading…</strong><p>Verified coins available in your wallet.</p></article><article class="avx-wallet-card"><small>COIN VALUE</small><strong>₱0.10</strong><p>500 Coins = ₱50.00.</p></article><article class="avx-wallet-card"><small>PAYMENT STATUS</small><strong id="wallet-live-status">Checking…</strong><p id="wallet-live-status-note">Payment status is confirmed by the secure server.</p></article></div><p class="avx-wallet-note" id="wallet-load-message" aria-live="polite">Loading wallet information…</p></section>
+  <section class="avx-wallet-panel hidden" data-wallet-panel="1"><h3>Top-up Coins</h3><p>Select a package and complete payment through PayPal Sandbox. Coins are credited only after server-side payment verification.</p><label for="avx-coin-package">COIN PACKAGE</label><select id="avx-coin-package" class="field"><option value="">Loading packages…</option></select><button class="btn" type="button" id="avx-start-topup">CONTINUE TO PAYPAL</button><p class="avx-wallet-note" id="avx-topup-message" aria-live="polite">Sandbox payments only. No coins are added by this page.</p></section>
+  <section class="avx-wallet-panel hidden" data-wallet-panel="2"><h3>Unlocked Chapters</h3><p>Your chapter unlock history will appear here.</p><div class="avx-wallet-empty">Chapter unlock transactions are not included in this Top-up and Withdrawal update.</div></section>
+  <section class="avx-wallet-panel hidden" data-wallet-panel="3"><div class="avx-wallet-grid"><article class="avx-wallet-card"><small>TOTAL EARNINGS</small><strong id="wallet-total-earnings">Loading…</strong><p>Verified author earnings.</p></article><article class="avx-wallet-card"><small>AVAILABLE BALANCE</small><strong id="wallet-available-earnings">Loading…</strong><p>Eligible for a withdrawal request.</p></article><article class="avx-wallet-card"><small>PENDING EARNINGS</small><strong id="wallet-pending-earnings">Loading…</strong><p>Not yet available for withdrawal.</p></article></div><div class="avx-wallet-empty" id="wallet-earnings-list">Loading earnings…</div></section>
+  <section class="avx-wallet-panel hidden" data-wallet-panel="4"><h3>Withdraw Earnings</h3><p>Minimum withdrawal: ₱50.00. Requests are submitted for review; submission does not mean an automatic PayPal or GCash transfer.</p><label for="avx-withdraw-method">PAYOUT METHOD</label><select id="avx-withdraw-method" class="field"><option value="">Select a method</option><option value="gcash">GCash</option><option value="paypal">PayPal</option></select><label for="avx-withdraw-amount">AMOUNT (PHP)</label><input id="avx-withdraw-amount" class="field" type="number" min="50" step="0.01" placeholder="50.00"><label for="avx-withdraw-destination">PAYOUT DETAILS</label><input id="avx-withdraw-destination" class="field" type="text" maxlength="180" placeholder="GCash mobile number or PayPal email"><button class="btn" type="button" id="avx-submit-withdrawal">SUBMIT WITHDRAWAL REQUEST</button><p class="avx-wallet-note" id="avx-withdraw-message" aria-live="polite">Available earnings are checked by the server before a request is accepted.</p></section>
+  <section class="avx-wallet-panel hidden" data-wallet-panel="5"><h3>Transaction History</h3><div class="avx-wallet-empty" id="wallet-history-list">Loading transaction history…</div></section>`;
   document.getElementById('wallet-back')?.addEventListener('click',openAuthorHome);
-  main.querySelectorAll('[data-wallet-tab]').forEach(btn=>btn.addEventListener('click',()=>{main.querySelectorAll('[data-wallet-tab]').forEach(x=>x.classList.toggle('active',x===btn));main.querySelectorAll('[data-wallet-panel]').forEach(x=>x.classList.toggle('hidden',x.dataset.walletPanel!==btn.dataset.walletTab));}));
+  main.querySelectorAll('[data-wallet-tab]').forEach(btn=>btn.addEventListener('click',()=>{main.querySelectorAll('[data-wallet-tab]').forEach(x=>{const active=x===btn;x.classList.toggle('active',active);x.setAttribute('aria-selected',active?'true':'false')});main.querySelectorAll('[data-wallet-panel]').forEach(x=>x.classList.toggle('hidden',x.dataset.walletPanel!==btn.dataset.walletTab));}));
+
+  const msg=(id,t)=>{const el=document.getElementById(id);if(el)el.textContent=t};
+  const userId=session.user?.id;
+  if(!userId){msg('wallet-load-message','Please sign in again to view your wallet.');return}
+  const loadWallet=async()=>{
+    const [w,e,p,h,a]=await Promise.all([
+      sb.from('user_wallets').select('balance_coins').eq('user_id',userId).maybeSingle(),
+      sb.from('author_earnings').select('author_coins,status,created_at,source_type').eq('author_id',userId).order('created_at',{ascending:false}).limit(100),
+      sb.from('author_payout_requests').select('amount_minor,currency,payout_method,status,requested_at').eq('author_id',userId).order('requested_at',{ascending:false}).limit(30),
+      sb.from('coin_transactions').select('amount_coins,transaction_type,created_at,metadata').eq('user_id',userId).order('created_at',{ascending:false}).limit(30),
+      sb.from('author_payout_allocations').select('coins,payout_request_id').eq('author_id',userId)
+    ]);
+    if(w.error)throw w.error;
+    if(e.error)throw e.error;if(p.error)throw p.error;if(h.error)throw h.error;if(a.error)throw a.error;
+    document.getElementById('wallet-live-balance').textContent=Number(w.data?.balance_coins||0).toLocaleString()+' Coins';
+    msg('wallet-live-status','Connected');msg('wallet-live-status-note','Wallet data loaded from your account.');
+    const rows=e.data||[];const total=rows.filter(x=>x.status!=='reversed').reduce((a,x)=>a+Number(x.author_coins||0),0)/10;
+    const grossAvailable=rows.filter(x=>x.status==='available').reduce((sum,x)=>sum+Number(x.author_coins||0),0);
+    const activePayoutIds=new Set((p.data||[]).filter(x=>!['rejected','cancelled'].includes(x.status)).map(x=>x.id));
+    const reservedCoins=(a.data||[]).filter(x=>activePayoutIds.has(x.payout_request_id)).reduce((sum,x)=>sum+Number(x.coins||0),0);
+    const available=Math.max(0,grossAvailable-reservedCoins)/10;
+    const pending=rows.filter(x=>x.status==='pending').reduce((a,x)=>a+Number(x.author_coins||0),0)/10;
+    msg('wallet-total-earnings',php(total));msg('wallet-available-earnings',php(available));msg('wallet-pending-earnings',php(pending));
+    const earnings=document.getElementById('wallet-earnings-list');
+    earnings.innerHTML=rows.length?rows.map(x=>`<div class="avx-wallet-history-row"><strong>${safe(x.source_type.replace('_',' '))}</strong><span>${php(Number(x.author_coins||0)/10)} · ${safe(x.status)}</span></div>`).join(''):'No earnings recorded yet.';
+    const hist=document.getElementById('wallet-history-list');
+    const combined=[...(h.data||[]).map(x=>({date:x.created_at,label:x.transaction_type,amount:Number(x.amount_coins),detail:x.metadata?.package_name||''})),...(p.data||[]).map(x=>({date:x.requested_at,label:`${x.payout_method} withdrawal · ${x.status}`,amount:-Number(x.amount_minor)/100,detail:''}))].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,40);
+    hist.innerHTML=combined.length?combined.map(x=>`<div class="avx-wallet-history-row"><strong>${safe(x.label)}</strong><span>${x.amount>0?'+':''}${x.label.toLowerCase().includes('withdrawal')?php(x.amount):x.amount.toLocaleString()+' Coins'} · ${safe(new Date(x.date).toLocaleString())}</span></div>`).join(''):'No wallet transactions yet.';
+    msg('wallet-load-message','Wallet information updated.');
+  };
+  try{await loadWallet()}catch(err){console.error('Wallet load error:',err);msg('wallet-live-balance','Unavailable');msg('wallet-live-status','Needs setup');msg('wallet-load-message','Wallet data could not be loaded. Confirm that the wallet tables and read permissions are active.');}
+
+  const packageSelect=document.getElementById('avx-coin-package');
+  try{
+    const {data,error}=await sb.from('coin_packages').select('id,code,name,coins,price_minor,currency').eq('is_active',true).eq('currency','PHP').order('sort_order');
+    if(error)throw error;
+    packageSelect.innerHTML='<option value="">Select a package</option>'+(data||[]).map(x=>`<option value="${safe(x.code)}">${Number(x.coins).toLocaleString()} Coins · ${php(Number(x.price_minor)/100)}</option>`).join('');
+    if(!data?.length)packageSelect.innerHTML='<option value="">No active packages configured</option>';
+  }catch(err){console.error('Package load error:',err);packageSelect.innerHTML='<option value="">Packages unavailable</option>';msg('avx-topup-message','Unable to load active coin packages.');}
+
+  document.getElementById('avx-start-topup')?.addEventListener('click',async()=>{
+    const code=packageSelect.value;if(!code){msg('avx-topup-message','Please select a coin package.');return}
+    const btn=document.getElementById('avx-start-topup');btn.disabled=true;btn.textContent='CREATING SECURE ORDER…';msg('avx-topup-message','Connecting to PayPal Sandbox…');
+    try{
+      const {data,error}=await sb.functions.invoke('paypal-create-order',{body:{package_code:code}});
+      if(error)throw error;
+      const url=data?.approve_url||data?.approval_url;
+      if(!url||!/^https:\/\//i.test(url))throw new Error('The payment server did not return a valid PayPal approval link.');
+      window.location.assign(url);
+    }catch(err){console.error('PayPal order error:',err);msg('avx-topup-message',err.message||'Unable to create PayPal order. Please try again.');btn.disabled=false;btn.textContent='CONTINUE TO PAYPAL';}
+  });
+
+  let withdrawalRequestKey=null;
+  document.getElementById('avx-submit-withdrawal')?.addEventListener('click',async()=>{
+    const method=document.getElementById('avx-withdraw-method').value;
+    const amount=Number(document.getElementById('avx-withdraw-amount').value);
+    const destination=document.getElementById('avx-withdraw-destination').value.trim();
+    if(!['gcash','paypal'].includes(method)){msg('avx-withdraw-message','Please select GCash or PayPal.');return}
+    if(!Number.isFinite(amount)||amount<50){msg('avx-withdraw-message','The minimum withdrawal is ₱50.00.');return}
+    if(!destination){msg('avx-withdraw-message','Enter your GCash mobile number or PayPal email.');return}
+    if(destination.length>180){msg('avx-withdraw-message','Payout details are too long.');return}
+    const btn=document.getElementById('avx-submit-withdrawal');btn.disabled=true;btn.textContent='SUBMITTING…';
+    try{
+      withdrawalRequestKey ||= crypto.randomUUID();
+      const {data,error}=await sb.functions.invoke('wallet-withdrawal',{body:{payout_method:method,amount_php:Number(amount.toFixed(2)),destination_details:{account:destination},request_key:withdrawalRequestKey}});
+      if(error)throw error;
+      if(data?.success===false)throw new Error(data.message||'Withdrawal request was not accepted.');
+      msg('avx-withdraw-message','Withdrawal request submitted for review. This is a request only; payment is not automatic.');
+      withdrawalRequestKey=null;
+      document.getElementById('avx-withdraw-amount').value='';document.getElementById('avx-withdraw-destination').value='';
+      await loadWallet();
+    }catch(err){console.error('Withdrawal request error:',err);msg('avx-withdraw-message',err.message||'Unable to submit withdrawal request. Please try again.');}
+    finally{btn.disabled=false;btn.textContent='SUBMIT WITHDRAWAL REQUEST';}
+  });
+  // PayPal redirects back with ?token=<PayPal order ID>. Capture only after the
+  // authenticated user opens the wallet; the server verifies payment and credits once.
+  const returnedOrder=new URLSearchParams(window.location.search).get('token');
+  if(returnedOrder){
+    msg('wallet-load-message','Verifying your PayPal payment…');
+    try{
+      const {data,error}=await sb.functions.invoke('paypal-capture-order',{body:{order_id:returnedOrder}});
+      if(error)throw error;
+      if(data?.success){
+        msg('wallet-load-message',data.already_credited?'This PayPal payment was already credited.':'PayPal payment verified. Coins have been added to your wallet.');
+        await loadWallet();
+      }else{msg('wallet-load-message',data?.message||'Payment is not completed yet. Refresh your wallet shortly.');}
+      const cleanUrl=new URL(window.location.href);cleanUrl.searchParams.delete('token');cleanUrl.searchParams.delete('PayerID');cleanUrl.searchParams.delete('wallet');window.history.replaceState({},document.title,cleanUrl.toString());
+    }catch(err){console.error('PayPal capture error:',err);msg('wallet-load-message',err.message||'Could not verify PayPal payment. Please refresh or contact support.');}
+  }
+
 }
 
 async function openAuthorMusicTab(){
