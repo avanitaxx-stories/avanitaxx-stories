@@ -9139,8 +9139,8 @@ async function openAuthorWalletTab(){
   const safe=(v)=>typeof esc==='function'?esc(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   main.innerHTML=`<div class="writer-topbar"><div><div class="writer-kicker">AVANITAXX STORIES · CREATOR WALLET</div><div class="writer-title">Coins & Earnings</div><div class="writer-subtitle">Manage reader coins, chapter unlocks, author earnings, withdrawals, and transaction records.</div></div><button class="writer-action" id="wallet-back" type="button">← OVERVIEW</button></div>
   <div class="avx-wallet-tabs" role="tablist" aria-label="Wallet sections">${['MY WALLET','TOP-UP COINS','UNLOCKED CHAPTERS','EARNINGS','WITHDRAW','HISTORY'].map((x,i)=>`<button type="button" class="avx-wallet-tab ${i===0?'active':''}" data-wallet-tab="${i}" role="tab" aria-selected="${i===0?'true':'false'}">${x}</button>`).join('')}</div>
-  <section class="avx-wallet-panel" data-wallet-panel="0"><div class="avx-wallet-grid"><article class="avx-wallet-card"><small>COIN BALANCE</small><strong id="wallet-live-balance">Loading…</strong><p>Verified coins available in your wallet.</p></article><article class="avx-wallet-card"><small>COIN VALUE</small><strong>₱0.10</strong><p>500 Coins = ₱50.00.</p></article><article class="avx-wallet-card"><small>PAYMENT STATUS</small><strong id="wallet-live-status">Checking…</strong><p id="wallet-live-status-note">Payment status is confirmed by the secure server.</p></article></div><p class="avx-wallet-note" id="wallet-load-message" aria-live="polite">Loading wallet information…</p></section>
-  <section class="avx-wallet-panel hidden" data-wallet-panel="1"><h3>Top-up Coins</h3><p>Select a package and complete payment through PayPal Sandbox. Coins are credited only after server-side payment verification.</p><label for="avx-coin-package">COIN PACKAGE</label><select id="avx-coin-package" class="field"><option value="">Loading packages…</option></select><button class="btn" type="button" id="avx-start-topup">CONTINUE TO PAYPAL</button><p class="avx-wallet-note" id="avx-topup-message" aria-live="polite">Sandbox payments only. No coins are added by this page.</p></section>
+  <section class="avx-wallet-panel" data-wallet-panel="0"><div class="avx-wallet-grid"><article class="avx-wallet-card"><small>COIN BALANCE</small><strong id="wallet-live-balance">Loading…</strong><p>Verified coins available in your wallet.</p></article><article class="avx-wallet-card"><small>COIN VALUE</small><strong>Package-based</strong><p>Choose from the available coin packages in TOP-UP.</p></article><article class="avx-wallet-card"><small>PAYMENT STATUS</small><strong id="wallet-live-status">Checking…</strong><p id="wallet-live-status-note">Payment status is confirmed by the secure server.</p></article></div><p class="avx-wallet-note" id="wallet-load-message" aria-live="polite">Loading wallet information…</p></section>
+  <section class="avx-wallet-panel hidden" data-wallet-panel="1"><h3>Top-up Coins</h3><p>Choose a coin package and payment method. Available package tiers are loaded from the database. Coins are credited only after verified PayPal payment or owner-approved GCash payment.</p><label for="avx-coin-package">COIN PACKAGE</label><select id="avx-coin-package" class="field"><option value="">Loading package…</option></select><label for="avx-topup-method">PAYMENT METHOD</label><select id="avx-topup-method" class="field"><option value="paypal">PayPal · Live</option><option value="gcash">GCash · Manual</option></select><div id="avx-paypal-box"><button class="btn" type="button" id="avx-start-topup">CONTINUE TO PAYPAL</button><p class="avx-wallet-note">PayPal Live checkout. Coins are added after server-side capture verification.</p></div><div id="avx-gcash-box" class="hidden"><div class="avx-wallet-empty" style="margin:12px 0"><strong>GCash payment details</strong><br>Account Name: Joaquin Dotdot<br>GCash Number: 09305889940<br>Amount: <strong id="avx-gcash-selected-amount">Select a package first</strong><br><small>Send the exact amount shown for your selected package, then submit your GCash reference number and payment receipt. Coins are added only after owner approval.</small></div><label for="avx-gcash-reference">GCASH REFERENCE NUMBER</label><input id="avx-gcash-reference" class="field" type="text" maxlength="80" autocomplete="off" placeholder="Enter GCash reference number"><label for="avx-gcash-proof">PAYMENT RECEIPT (JPG, PNG, WEBP OR PDF · MAX 5 MB)</label><input id="avx-gcash-proof" class="field" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><button class="btn" type="button" id="avx-submit-gcash">SUBMIT GCASH TOP-UP</button></div><p class="avx-wallet-note" id="avx-topup-message" aria-live="polite">Select PayPal or GCash to continue.</p><div id="avx-gcash-owner-review" class="hidden" style="margin-top:20px"><hr><h3>Owner · GCash TOP-UP Review</h3><button class="btn alt" type="button" id="avx-refresh-gcash-review">REFRESH REQUESTS</button><div id="avx-gcash-review-list" class="avx-wallet-empty">Loading pending requests…</div></div></section>
   <section class="avx-wallet-panel hidden" data-wallet-panel="2"><h3>Unlocked Chapters</h3><p>Your chapter unlock history will appear here.</p><div class="avx-wallet-empty">Chapter unlock transactions are not included in this Top-up and Withdrawal update.</div></section>
   <section class="avx-wallet-panel hidden" data-wallet-panel="3"><div class="avx-wallet-grid"><article class="avx-wallet-card"><small>TOTAL EARNINGS</small><strong id="wallet-total-earnings">Loading…</strong><p>Verified author earnings.</p></article><article class="avx-wallet-card"><small>AVAILABLE BALANCE</small><strong id="wallet-available-earnings">Loading…</strong><p>Eligible for a withdrawal request.</p></article><article class="avx-wallet-card"><small>PENDING EARNINGS</small><strong id="wallet-pending-earnings">Loading…</strong><p>Not yet available for withdrawal.</p></article></div><div class="avx-wallet-empty" id="wallet-earnings-list">Loading earnings…</div></section>
   <section class="avx-wallet-panel hidden" data-wallet-panel="4"><h3>Withdraw Earnings</h3><p>Minimum withdrawal: ₱50.00. Requests are submitted for review; submission does not mean an automatic PayPal or GCash transfer.</p><label for="avx-withdraw-method">PAYOUT METHOD</label><select id="avx-withdraw-method" class="field"><option value="">Select a method</option><option value="gcash">GCash</option><option value="paypal">PayPal</option></select><label for="avx-withdraw-amount">AMOUNT (PHP)</label><input id="avx-withdraw-amount" class="field" type="number" min="50" step="0.01" placeholder="50.00"><label for="avx-withdraw-destination">PAYOUT DETAILS</label><input id="avx-withdraw-destination" class="field" type="text" maxlength="180" placeholder="GCash mobile number or PayPal email"><button class="btn" type="button" id="avx-submit-withdrawal">SUBMIT WITHDRAWAL REQUEST</button><p class="avx-wallet-note" id="avx-withdraw-message" aria-live="polite">Available earnings are checked by the server before a request is accepted.</p></section>
@@ -9180,24 +9180,98 @@ async function openAuthorWalletTab(){
   try{await loadWallet()}catch(err){console.error('Wallet load error:',err);msg('wallet-live-balance','Unavailable');msg('wallet-live-status','Needs setup');msg('wallet-load-message','Wallet data could not be loaded. Confirm that the wallet tables and read permissions are active.');}
 
   const packageSelect=document.getElementById('avx-coin-package');
+  const methodSelect=document.getElementById('avx-topup-method');
+  const paypalBox=document.getElementById('avx-paypal-box');
+  const gcashBox=document.getElementById('avx-gcash-box');
+  const topupMessage=document.getElementById('avx-topup-message');
+  const setTopupMessage=t=>{if(topupMessage)topupMessage.textContent=t};
+  let avxCoinPackages=[];
+  const selectedCoinPackage=()=>avxCoinPackages.find(x=>x.code===packageSelect?.value)||null;
+  const updateSelectedPackage=()=>{
+    const p=selectedCoinPackage();
+    const amountEl=document.getElementById('avx-gcash-selected-amount');
+    if(amountEl)amountEl.textContent=p?`${php(Number(p.price_minor)/100)} · ${Number(p.coins).toLocaleString()} Coins`:'Select a package first';
+  };
   try{
-    const {data,error}=await sb.from('coin_packages').select('id,code,name,coins,price_minor,currency').eq('is_active',true).eq('currency','PHP').order('sort_order');
+    const {data,error}=await sb.from('coin_packages').select('id,code,name,coins,price_minor,currency').eq('is_active',true).eq('currency','PHP').order('sort_order').order('name');
     if(error)throw error;
-    packageSelect.innerHTML='<option value="">Select a package</option>'+(data||[]).map(x=>`<option value="${safe(x.code)}">${Number(x.coins).toLocaleString()} Coins · ${php(Number(x.price_minor)/100)}</option>`).join('');
-    if(!data?.length)packageSelect.innerHTML='<option value="">No active packages configured</option>';
-  }catch(err){console.error('Package load error:',err);packageSelect.innerHTML='<option value="">Packages unavailable</option>';msg('avx-topup-message','Unable to load active coin packages.');}
+    avxCoinPackages=(data||[]).filter(x=>x.code&&Number(x.coins)>0&&Number(x.price_minor)>0);
+    packageSelect.innerHTML='<option value="">Select a package</option>'+avxCoinPackages.map(x=>`<option value="${safe(x.code)}">${safe(x.name||`${Number(x.coins).toLocaleString()} Coins`)} · ${Number(x.coins).toLocaleString()} Coins · ${php(Number(x.price_minor)/100)}</option>`).join('');
+    if(!avxCoinPackages.length)packageSelect.innerHTML='<option value="">No active packages configured</option>';
+  }catch(err){console.error('Package load error:',err);packageSelect.innerHTML='<option value="">Packages unavailable</option>';setTopupMessage('Unable to load active coin packages.');}
+  packageSelect?.addEventListener('change',updateSelectedPackage);
+  const updateTopupMethod=()=>{const isGcash=methodSelect.value==='gcash';paypalBox?.classList.toggle('hidden',isGcash);gcashBox?.classList.toggle('hidden',!isGcash);updateSelectedPackage();};
+  methodSelect?.addEventListener('change',updateTopupMethod);updateTopupMethod();
 
   document.getElementById('avx-start-topup')?.addEventListener('click',async()=>{
-    const code=packageSelect.value;if(!code){msg('avx-topup-message','Please select a coin package.');return}
-    const btn=document.getElementById('avx-start-topup');btn.disabled=true;btn.textContent='CREATING SECURE ORDER…';msg('avx-topup-message','Connecting to PayPal Sandbox…');
+    const code=packageSelect.value;if(!code){setTopupMessage('Please select a coin package.');return}
+    const btn=document.getElementById('avx-start-topup');btn.disabled=true;btn.textContent='CREATING LIVE ORDER…';setTopupMessage('Connecting securely to PayPal Live…');
     try{
-      const {data,error}=await sb.functions.invoke('paypal-create-order',{body:{package_code:code}});
+      const {data,error}=await sb.functions.invoke('paypal-create-order',{body:{package_code:code,request_key:crypto.randomUUID()}});
       if(error)throw error;
       const url=data?.approve_url||data?.approval_url;
-      if(!url||!/^https:\/\//i.test(url))throw new Error('The payment server did not return a valid PayPal approval link.');
+      if(!url||!/^https:\/\//i.test(url))throw new Error(data?.message||'The payment server did not return a valid PayPal approval link.');
       window.location.assign(url);
-    }catch(err){console.error('PayPal order error:',err);msg('avx-topup-message',err.message||'Unable to create PayPal order. Please try again.');btn.disabled=false;btn.textContent='CONTINUE TO PAYPAL';}
+    }catch(err){console.error('PayPal Live order error:',err);setTopupMessage(err.message||'Unable to create PayPal Live order.');btn.disabled=false;btn.textContent='CONTINUE TO PAYPAL';}
   });
+
+  document.getElementById('avx-submit-gcash')?.addEventListener('click',async()=>{
+    const code=packageSelect.value;
+    const reference=document.getElementById('avx-gcash-reference')?.value.trim();
+    const file=document.getElementById('avx-gcash-proof')?.files?.[0];
+    const btn=document.getElementById('avx-submit-gcash');
+    if(!code){setTopupMessage('Please select a coin package.');return}
+    if(!reference||reference.length<6){setTopupMessage('Enter the GCash reference number from your receipt.');return}
+    if(!file){setTopupMessage('Please attach your GCash payment receipt.');return}
+    const allowed=['image/jpeg','image/png','image/webp','application/pdf'];
+    if(!allowed.includes(file.type)){setTopupMessage('Receipt must be JPG, PNG, WEBP, or PDF.');return}
+    if(file.size>5*1024*1024){setTopupMessage('Receipt must be 5 MB or smaller.');return}
+    btn.disabled=true;btn.textContent='UPLOADING RECEIPT…';
+    try{
+      const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8)||'jpg';
+      const proofPath=`${userId}/${crypto.randomUUID()}.${ext}`;
+      const up=await sb.storage.from('gcash-topup-proofs').upload(proofPath,file,{upsert:false,contentType:file.type});
+      if(up.error)throw up.error;
+      btn.textContent='SUBMITTING REQUEST…';
+      const {data,error}=await sb.functions.invoke('gcash-submit-topup',{body:{package_code:code,reference_number:reference,proof_path:proofPath,request_key:crypto.randomUUID()}});
+      if(error)throw error;
+      if(!data?.success)throw new Error(data?.message||'GCash request was not submitted.');
+      setTopupMessage('GCash TOP-UP submitted. Status: PENDING OWNER APPROVAL. Coins will be added after verification.');
+      document.getElementById('avx-gcash-reference').value='';document.getElementById('avx-gcash-proof').value='';
+    }catch(err){console.error('GCash TOP-UP error:',err);setTopupMessage(err.message||'Unable to submit GCash TOP-UP. Please try again.');}
+    finally{btn.disabled=false;btn.textContent='SUBMIT GCASH TOP-UP';}
+  });
+
+  const ownerReview=document.getElementById('avx-gcash-owner-review');
+  const reviewList=document.getElementById('avx-gcash-review-list');
+  const loadGcashReview=async()=>{
+    if(!(await isOwnerAccount()))return;
+    ownerReview?.classList.remove('hidden');
+    reviewList.textContent='Loading pending GCash requests…';
+    try{
+      const {data,error}=await sb.functions.invoke('gcash-review-topup',{body:{action:'list'}});
+      if(error)throw error;
+      const rows=data?.requests||[];
+      if(!rows.length){reviewList.textContent='No pending GCash TOP-UP requests.';return}
+      reviewList.innerHTML=rows.map(r=>`<article class="avx-wallet-history-row" data-gcash-request="${safe(r.id)}" data-amount-minor="${Number(r.amount_minor)||0}" data-coins="${Number(r.coins_to_credit)||0}"><div><strong>${safe(r.package_name||`${Number(r.coins_to_credit||0).toLocaleString()} Coins`)} · ${php(Number(r.amount_minor)/100)}</strong><br><small>Account: ${safe(r.user_id)}<br>Reference: ${safe(r.reference_number)}<br>Submitted: ${safe(new Date(r.created_at).toLocaleString())}</small><br><a href="${safe(r.proof_url)}" target="_blank" rel="noopener">VIEW PAYMENT RECEIPT</a></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" type="button" data-gcash-approve="1">APPROVE & CREDIT</button><button class="btn alt" type="button" data-gcash-approve="0">REJECT</button></div></article>`).join('');
+      reviewList.querySelectorAll('[data-gcash-approve]').forEach(b=>b.addEventListener('click',async()=>{
+        const card=b.closest('[data-gcash-request]');const requestId=card?.dataset.gcashRequest;const approve=b.dataset.gcashApprove==='1';
+        if(!requestId)return;
+        if(approve&&!confirm(`Approve this verified ${php(Number(card?.dataset.amountMinor||0)/100)} payment and credit ${Number(card?.dataset.coins||0).toLocaleString()} Coins?`))return;
+        if(!approve&&!confirm('Reject this GCash TOP-UP request?'))return;
+        b.disabled=true;
+        try{
+          const {data,error}=await sb.functions.invoke('gcash-review-topup',{body:{action:'review',request_id:requestId,approve,admin_note:''}});
+          if(error)throw error;
+          if(!data?.success)throw new Error(data?.message||'Review failed.');
+          await loadGcashReview();
+          if(approve)await loadWallet();
+        }catch(err){alert(err.message||'Unable to review GCash request.');b.disabled=false;}
+      }));
+    }catch(err){console.error('GCash review load error:',err);reviewList.textContent=err.message||'Unable to load GCash requests.';}
+  };
+  document.getElementById('avx-refresh-gcash-review')?.addEventListener('click',loadGcashReview);
+  if(await isOwnerAccount())await loadGcashReview();
 
   let withdrawalRequestKey=null;
   document.getElementById('avx-submit-withdrawal')?.addEventListener('click',async()=>{
