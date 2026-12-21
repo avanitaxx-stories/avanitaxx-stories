@@ -1,4 +1,4 @@
- <!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <link rel="manifest" href="./manifest.json">
@@ -7800,6 +7800,12 @@ body.avx-overlay-active {
   <button type="button" data-mobile-nav="ranking"><span class="micon"><span class="avx-ranking-book-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 5.5c2.8-.7 5.6-.2 8.5 1.5v12c-2.9-1.7-5.7-2.2-8.5-1.5z"></path><path d="M20.5 5.5c-2.8-.7-5.6-.2-8.5 1.5v12c2.9-1.7 5.7-2.2 8.5-1.5z"></path><path d="M12 7v12"></path></svg></span></span>Ranking</button>
   <button type="button" data-mobile-nav="chat" aria-label="Open Community Chat"><span class="micon">💬</span>Chat</button>
 </nav>
+<nav class="avx-author-bottom-nav" id="avx-global-author-nav" aria-label="Author navigation">
+  <button type="button" class="active" id="avx-author-home"><span class="avx-nav-ico">⌂</span>HOME</button>
+  <button type="button" id="avx-author-writer"><span class="avx-nav-ico">✎</span>WRITER</button>
+  <button type="button" id="avx-author-dashboard"><span class="avx-nav-ico">▥</span>DASHBOARD</button>
+  <button type="button" id="avx-author-profile"><span class="avx-nav-ico">♙</span>MY PROFILE</button>
+</nav>
 
 <main id="home" class="toffee-home">
 <section class="avx-romantic-hero" id="avx-romantic-hero" aria-label="Avanitaxx Stories welcome">
@@ -9154,12 +9160,6 @@ async function openAuthorHome(){
         </aside>
       </div>
     </main>
-    <nav class="avx-author-bottom-nav" aria-label="Author navigation">
-      <button type="button" class="active" id="avx-author-home"><span class="avx-nav-ico">⌂</span>HOME</button>
-      <button type="button" id="avx-author-writer"><span class="avx-nav-ico">✎</span>WRITER</button>
-      <button type="button" id="avx-author-dashboard"><span class="avx-nav-ico">▥</span>DASHBOARD</button>
-      <button type="button" id="avx-author-profile"><span class="avx-nav-ico">♙</span>MY PROFILE</button>
-    </nav>
   </div></div>`);
   document.getElementById('avx-author-home').onclick=()=>{close();document.querySelectorAll('.avx-author-bottom-nav button').forEach(x=>x.classList.remove('active'));document.getElementById('avx-author-home')?.classList.add('active')};
   document.getElementById('avx-author-writer').onclick=()=>{document.querySelectorAll('.avx-author-bottom-nav button').forEach(x=>x.classList.remove('active'));document.getElementById('avx-author-writer').classList.add('active');document.querySelector('.writer-main')?.scrollTo?.({top:0,behavior:'smooth'});document.getElementById('dash-list')?.scrollIntoView({behavior:'smooth',block:'start'});};
@@ -13176,6 +13176,27 @@ if(type==='chat'){document.getElementById('home-chat-btn')?.click();return}});</
 })();
 </script>
 
+
+<script id="avx-global-author-nav-actions">
+(()=>{
+ const nav=document.getElementById('avx-global-author-nav'); if(!nav)return;
+ nav.addEventListener('click',async e=>{
+  const button=e.target.closest('button[id^="avx-author-"]'); if(!button)return;
+  const id=button.id;
+  nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===button));
+  if(id==='avx-author-home'){
+   if(typeof close==='function')close();
+   window.scrollTo({top:0,behavior:'smooth'});
+   return;
+  }
+  if(typeof session==='undefined'||!session){ if(typeof openAuthorHome==='function') await openAuthorHome(); return; }
+  if(!document.querySelector('.writer-main') && typeof openAuthorHome==='function') await openAuthorHome();
+  const target=document.getElementById(id);
+  if(target && typeof target.onclick==='function') await target.onclick.call(target);
+ });
+})();
+</script>
+
 </body>
 </html>
  
@@ -13368,17 +13389,30 @@ a.toffee-read-now{display:inline-flex;align-items:center;justify-content:center}
 </style>
 
 <style id="avx-author-navigation-final-request">
-/* Author navigation is a four-item mobile-only dock. Desktop keeps its original header and sidebar. */
+/* Persistent four-item phone navigation, independent of Author Lounge and My Profile. */
 .avx-author-bottom-nav{display:none!important}
 @media(max-width:760px){
   .avx-author-bottom-nav{position:fixed!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));left:0!important;right:0!important;bottom:0!important;transform:none!important;width:100%!important;z-index:11000!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;background:#fffaf5!important;border:0!important;border-top:1px solid #d7c1b4!important;border-radius:16px 16px 0 0!important;box-shadow:0 -8px 28px rgba(43,27,22,.18)!important}
   .avx-author-bottom-nav button{color:#5b4034!important;font-weight:900!important;min-height:58px!important}
   .avx-author-bottom-nav button#avx-author-dashboard{background:#2b1b16!important;color:#fff!important;border-radius:12px!important;box-shadow:0 4px 12px rgba(43,27,22,.22)!important}
   .avx-author-bottom-nav button#avx-author-dashboard.active{background:#4b2b20!important;color:#fff!important}
+  body{padding-bottom:78px!important}
   .writer-lounge{padding-bottom:92px!important}
-  /* Hide Ranking and Chat only in the mobile bottom nav; desktop navigation is untouched. */
+  /* Hide Ranking and Chat only in the legacy mobile nav; desktop navigation is untouched. */
   .avx-mobile-nav [data-mobile-nav="ranking"],.avx-mobile-nav [data-mobile-nav="chat"]{display:none!important}
   .avx-mobile-nav{grid-template-columns:1fr!important}
 }
 .avx-author-bottom-nav button#avx-author-dashboard{background:#2b1b16!important;color:#fff!important}
+</style>
+
+<style id="avx-global-author-nav-final">
+@media(max-width:760px){
+ #avx-global-author-nav.avx-author-bottom-nav{display:grid!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;transform:none!important;width:100%!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;z-index:12050!important;padding:5px 5px calc(5px + env(safe-area-inset-bottom))!important;margin:0!important;border:0!important;border-top:1px solid #d7c1b4!important;border-radius:14px 14px 0 0!important;background:rgba(255,250,245,.98)!important;box-shadow:0 -8px 28px rgba(43,27,22,.18)!important}
+ #avx-global-author-nav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:56px!important;padding:5px 2px!important;white-space:nowrap!important;font-size:clamp(7px,2.2vw,10px)!important;letter-spacing:.02em!important;color:#5b4034!important}
+ #avx-global-author-nav button#avx-author-dashboard{background:#2b1b16!important;color:#fff!important;border-radius:10px!important}
+ #avx-global-author-nav button.active:not(#avx-author-dashboard){background:#ead4cf!important;color:#2b1b16!important;border-radius:10px!important}
+ #avx-global-author-nav .avx-nav-ico{font-size:18px!important;line-height:1.1!important}
+ body{padding-bottom:76px!important}
+}
+@media(min-width:761px){#avx-global-author-nav{display:none!important}}
 </style>
