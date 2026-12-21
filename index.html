@@ -9224,8 +9224,8 @@ async function openWriterAnalytics(){
 }
 async function openWriterProfileCenter(){
   const main=document.querySelector('.writer-main');if(!main)return;
-  const profile=await getAuthorTimelineProfile(session.user.id);
-  const display=(profile?.pen_name||profile?.display_name||session.user.user_metadata?.full_name||session.user.email?.split('@')[0]||'Author');
+  // Render immediately from the signed-in session; profile lookup must not block navigation.
+  const display=(session.user.user_metadata?.full_name||session.user.user_metadata?.name||session.user.email?.split('@')[0]||'Author');
   main.innerHTML=`<div class="writer-topbar"><div><div class="writer-kicker">AVANITAXX STORIES · AUTHOR ACCOUNT</div><div class="writer-title">My Profile</div><div class="writer-subtitle">Your author identity, rewards, community, messages, and support.</div></div></div>
   <section class="writer-workspace"><div class="writer-kicker">AUTHOR DETAILS</div><h2 class="writer-workspace-title">${esc(display)}</h2><p class="writer-subtitle">${esc(session.user.email||'')}</p><div class="avx-profile-actions">
   <button class="avx-profile-action" id="avx-profile-details"><span class="ico">♙</span><span><b>WRITER DETAILS</b><small>Edit your public author profile</small></span></button>
@@ -11304,6 +11304,48 @@ async function ensureGoogleProfile(s){
   const name=meta.full_name||meta.name||s.user.email?.split('@')[0]||'Reader';
   await sb.from('profiles').upsert({id:s.user.id,display_name:name,pen_name:name,avatar_url:meta.avatar_url||meta.picture||null},{onConflict:'id'});
 }
+// Author bottom navigation must run inside this application scope so it can
+// access the private session state and Author Lounge functions.
+const avxBottomNav=document.getElementById('avx-global-author-nav');
+if(avxBottomNav && !avxBottomNav.dataset.avxScopeBound){
+  avxBottomNav.dataset.avxScopeBound='1';
+  avxBottomNav.addEventListener('click',async e=>{
+    const button=e.target.closest('button[id^="avx-author-"]');
+    if(!button)return;
+    const id=button.id;
+    const loungeOpen=!!document.querySelector('#overlay.open .writer-lounge');
+    // Existing per-button handlers are installed by openAuthorHome(). Let them
+    // handle clicks once the lounge is already rendered.
+    if(loungeOpen)return;
+    e.preventDefault();
+    avxBottomNav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===button));
+    try{
+      if(id==='avx-author-home'){
+        if(document.getElementById('overlay')?.classList.contains('open'))close();
+        window.scrollTo({top:0,behavior:'smooth'});
+        return;
+      }
+      await openAuthorHome();
+      if(!document.querySelector('#overlay.open .writer-lounge'))return;
+      if(id==='avx-author-writer'){
+        document.getElementById('dash-list')?.scrollIntoView({behavior:'smooth',block:'start'});
+      }else if(id==='avx-author-dashboard'){
+        await openWriterAnalytics();
+      }else if(id==='avx-author-profile'){
+        await openWriterProfileCenter();
+      }
+    }catch(err){
+      console.error('Author bottom navigation failed:',err);
+      const box=document.getElementById('overlay');
+      if(box){
+        box.innerHTML='<div class="modal"><h2>Unable to open Author Lounge</h2><p>There was a problem opening your author workspace. Please check your sign-in and connection, then try again.</p><button class="btn" type="button" id="avx-nav-error-close">CLOSE</button></div>';
+        box.className='open';
+        box.setAttribute('aria-hidden','false');
+        document.getElementById('avx-nav-error-close')?.addEventListener('click',close);
+      }
+    }
+  });
+}
 sb.auth.onAuthStateChange((event,s)=>{session=s;updateAuthUI();renderHomeAuthorSidebar().catch(()=>{});if(s)ensureGoogleProfile(s).catch(()=>{});if(event==='PASSWORD_RECOVERY'){setTimeout(openPasswordRecovery,150)}if(document.getElementById('public-author-profile'))getPublished().then(loadPublicAuthorProfile).catch(()=>{})});
 (async()=>{function ensureAvxFloatingTools(){}
 ensureAvxFloatingTools();
@@ -13176,47 +13218,6 @@ if(type==='chat'){document.getElementById('home-chat-btn')?.click();return}});</
   window.avxApplyTopReadWelcome=applyTopReadAccent;
 })();
 </script>
-
-
-<script id="avx-global-author-nav-actions">
-(()=>{
- const nav=document.getElementById('avx-global-author-nav'); if(!nav)return;
- if(nav.dataset.avxBound==='1')return;
- nav.dataset.avxBound='1';
- nav.addEventListener('click',async e=>{
-  const button=e.target.closest('button[id^="avx-author-"]'); if(!button)return;
-  e.preventDefault();
-  const id=button.id;
-  nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===button));
-  if(id==='avx-author-home'){
-   if(document.getElementById('overlay')?.classList.contains('open'))close();
-   window.scrollTo({top:0,behavior:'smooth'});
-   return;
-  }
-  try{
-   if(!document.querySelector('#overlay.open .writer-lounge')){
-    await openAuthorHome();
-   }
-   if(!document.querySelector('#overlay.open .writer-lounge'))return;
-   if(id==='avx-author-writer'){
-    document.getElementById('dash-list')?.scrollIntoView({behavior:'smooth',block:'start'});
-   }else if(id==='avx-author-dashboard'){
-    await openWriterAnalytics();
-   }else if(id==='avx-author-profile'){
-    await openWriterProfileCenter();
-   }
-  }catch(err){
-   console.error('Author navigation failed:',err);
-   const box=document.getElementById('overlay');
-   if(box)box.innerHTML='<div class="modal"><h2>Unable to open Author Lounge</h2><p>Please refresh the page and sign in again. If the issue continues, check your connection.</p><button class="btn" type="button" onclick="close()">CLOSE</button></div>';
-   if(box)box.className='open';
-  }
- });
-})();
-</script>
-
-
-
 <style id="avx-hide-duplicate-header-actions-on-mobile">
 @media(max-width:760px){
   /* Keep profile and notification controls on desktop; mobile uses the bottom dock. */
@@ -13227,6 +13228,11 @@ if(type==='chat'){document.getElementById('home-chat-btn')?.click();return}});</
 }
 </style>
 
+
+<style id="avx-author-nav-v3-interaction-hardening">
+#avx-global-author-nav{z-index:2147483000!important;pointer-events:auto!important;touch-action:manipulation!important}
+#avx-global-author-nav button{position:relative!important;z-index:1!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
+</style>
 </body>
 </html>
  
