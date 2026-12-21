@@ -1,74 +1,35 @@
-AVANITAXX STORIES — Wallet Sandbox Bundle
+AVANITAXX STORIES — MULTI-PACKAGE TOP-UP UPDATE
 
-Saklaw
-- Top-up through PayPal Sandbox, with server-side capture verification and one-time coin credit.
-- Withdrawal request through existing `author_payout_requests`, with server-side balance validation and reservation allocations.
-- GCash/PayPal withdrawal requests are **manual-review requests**. This bundle does not automatically transfer funds.
-- Only `index.html` wallet function was replaced in the supplied `index(2).html`; other page sections were copied unchanged.
-- Existing four Edge Functions are not modified.
+FILES
+- index(5)-topup-live-gcash.html: updated site file based on your uploaded index(5).html. Other site content is preserved.
+- database/avanitaxx_topup_live_gcash.sql: SQL seeds the 500 Coins / PHP 50 starter package, creates the private receipt bucket and GCash request table, and installs secure wallet-credit functions. It does not remove other package rows.
+- supabase/functions/*: four complete Edge Functions.
+- supabase/config.toml: JWT verification enabled for these functions.
 
-Important before deployment
-1. Gumawa ng backup ng live `index.html` at database.
-2. The `coin_packages` audit previously showed no rows. The dropdown will remain empty until active packages exist. `OPTIONAL_coin_packages_seed.sql` contains the four package values (50/100/250/500 coins at PHP 5/10/25/50); run it **only after confirming those prices**.
-3. PayPal account must be configured to receive PHP. PayPal supports PHP, but payment receiving preferences/account configuration can affect whether funds are accepted or remain pending. Official reference: https://developer.paypal.com/reference/currency-codes/.
-4. Do not put PayPal Client Secret or Supabase service-role key in `index.html` or GitHub.
+ORDER OF WORK
+1. Download and keep a backup of your current live index.html.
+2. In Supabase SQL Editor, run database/avanitaxx_topup_live_gcash.sql. If any statement errors, stop and send the exact error; do not deploy functions yet.
+3. In Supabase Dashboard > Edge Functions, create/deploy these exact function names and paste each matching index.ts: paypal-create-order, paypal-capture-order, gcash-submit-topup, gcash-review-topup.
+4. In Edge Function Secrets, set: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, PAYPAL_LIVE_CLIENT_ID, PAYPAL_LIVE_CLIENT_SECRET, PAYPAL_LIVE_BASE_URL=https://api-m.paypal.com, APP_RETURN_URL=https://avanitaxxstories.top Never put service-role or PayPal secrets in HTML or send them in chat.
+5. Rotate the PayPal Live Secret previously exposed in chat before using Live. Enter only the newly rotated secret in Supabase Secrets.
+6. Deploy the four Edge Functions. Confirm the function names match exactly.
+7. Replace the repository root index.html with index(5)-topup-live-gcash.html (rename it to index.html), then commit and deploy. Keep the original backup.
+8. Test GCash using a real small payment only after confirming the receiving account; do not approve a request unless the GCash app shows the matching completed payment. Test PayPal Live with a real payment only when ready.
 
-Deployment order
+MULTIPLE PACKAGE TIERS
+- The package selector reads every active PHP row from public.coin_packages, ordered by sort_order and name.
+- PayPal and GCash functions look up the selected package_code on the server and use that row’s own coins and price_minor.
+- The selected GCash amount and owner approval confirmation are shown dynamically for each request.
+- The SQL seeds only the 500 Coins / PHP 50 starter tier. To add another tier, insert another row into public.coin_packages with a unique code, name, coins, price_minor (centavos), currency=PHP, is_active=true, and sort_order. Do not invent prices; choose your tiers first.
 
-A. Database
-1. Supabase Dashboard → SQL Editor → New query.
-2. Open and run `supabase/migrations/20261221_wallet_secure_flows.sql`.
-3. Check the result is successful. Do not run the optional seed file until the package prices are approved.
+GCASH DETAILS SHOWN TO USERS
+Account name: Joaquin Dotdot
+GCash number: 09305889940
+The amount is displayed dynamically from the selected package.
 
-B. Edge Functions
-Deploy these four new functions; do not delete or edit `feedback-report`, `index-ts`, `send-push`, or `share`:
-- `paypal-create-order`
-- `paypal-capture-order`
-- `paypal-webhook`
-- `wallet-withdrawal`
-
-Using Supabase CLI from the project root:
-
-```bash
-supabase functions deploy paypal-create-order
-supabase functions deploy paypal-capture-order
-supabase functions deploy paypal-webhook --no-verify-jwt
-supabase functions deploy wallet-withdrawal
-```
-
-The supplied `supabase/config.toml` sets JWT verification on for user functions and off only for the PayPal webhook.
-
-C. Function secrets
-The user already confirmed `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET` are saved as Sandbox credentials. Supabase Edge Functions also provide `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in the project runtime. Do not expose the service role key.
-
-After deploying `paypal-webhook`:
-1. In PayPal Developer Dashboard, open the Sandbox app and add a webhook.
-2. Webhook URL: `https://uqhbosgeqcpdehuhsnjk.supabase.co/functions/v1/paypal-webhook`
-3. Subscribe to `PAYMENT.CAPTURE.COMPLETED`.
-4. Copy the webhook ID (not the webhook URL) and add it to Supabase Edge Function Secrets as `PAYPAL_WEBHOOK_ID`.
-
-D. HTML
-Use the supplied `index.html` as the test copy first. Test on a preview or staging deployment before replacing the live `index.html`.
-
-Sandbox tests
-- Logged-out call to each user function is rejected.
-- Active package list loads.
-- PayPal order creation returns an approval URL.
-- Cancelled payment does not credit coins.
-- Completed payment credits exactly the configured package coins.
-- Refresh/repeated capture/webhook does not credit twice.
-- Wrong amount/currency or order belonging to another user is rejected.
-- Withdrawal below PHP 50 is rejected.
-- Withdrawal above available earnings is rejected.
-- Valid withdrawal creates one `pending` request and allocation rows.
-- Rejected/cancelled request releases the reserved amount; pending/approved/processing/paid allocations remain reserved.
-- GCash destination must be an 11-digit Philippine mobile number; PayPal destination must be an email.
-
-Withdrawal operations
-A submitted withdrawal is a request only. Owner/admin must review it, send the payout manually using an enabled provider, then update `author_payout_requests.status` and `provider_reference` through a trusted admin workflow. Do not manually change `author_earnings.status` as part of this flow; the allocation ledger tracks consumed/reserved earnings and avoids marking a partially paid earning row as fully paid. PayPal Payouts eligibility is not assumed. The user-facing page must not claim an automatic transfer.
-
-Known deployment limitation
-This bundle has been statically checked for inline JavaScript syntax. It has **not** been deployed to the user's Supabase project or tested against the actual PayPal Sandbox account/database. End-to-end testing is required before production.
-
-Commit message
-`fix: connect creator wallet to verified PayPal top-up and reserved withdrawals`
+IMPORTANT
+- GCash is manual review: user submits reference + receipt; owner account listed in public.app_owners reviews; only approval credits 500 coins.
+- PayPal credits only after the capture endpoint confirms a COMPLETED capture and checks amount, currency, and order reference.
+- Both credit paths use row locks and unique idempotency keys to prevent double credit.
+- This package has not been deployed or tested against your live Supabase/PayPal credentials.
+- Existing withdrawal function is left unchanged; withdrawal processing remains a separate workflow.
