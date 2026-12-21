@@ -3333,6 +3333,48 @@ body{
   .author-social-body{padding:12px}
   .author-social-head{padding:17px}
 }
+
+/* ===== MOBILE-FIRST AUTHOR CENTER NAVIGATION ===== */
+.avx-author-bottom-nav{display:none}
+.avx-author-bottom-nav button{border:0;background:transparent;color:#806b60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:58px;font-size:9px;font-weight:900;letter-spacing:.04em}
+.avx-author-bottom-nav button .avx-nav-ico{font-size:19px;line-height:1}
+.avx-author-bottom-nav button.active{color:#8b5e50}
+.avx-author-bottom-nav button.active .avx-nav-ico{transform:translateY(-1px)}
+.avx-profile-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.avx-profile-action{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);border-radius:16px;padding:15px;background:#fff;color:var(--brown);min-height:76px}
+.avx-profile-action .ico{font-size:22px;width:28px;text-align:center}
+.avx-profile-action b{display:block;font-size:11px;letter-spacing:.04em}
+.avx-profile-action small{display:block;color:var(--muted);font-size:9px;margin-top:4px;line-height:1.4}
+.avx-review-form{max-width:720px;background:#fffdf9;border:1px solid var(--line);border-radius:20px;padding:20px}
+.avx-review-form input,.avx-review-form textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;color:var(--brown)}
+.avx-review-form textarea{min-height:150px;resize:vertical}
+.avx-analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.avx-analytics-card{padding:17px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.avx-analytics-card small{font-size:8px;font-weight:900;letter-spacing:.12em;color:var(--muted)}
+.avx-analytics-card strong{display:block;font:400 27px Georgia,serif;margin-top:6px}
+.avx-word-bars{display:grid;gap:12px;margin-top:15px}
+.avx-word-row{display:grid;grid-template-columns:minmax(90px,160px) 1fr 55px;gap:10px;align-items:center;font-size:10px}
+.avx-word-track{height:9px;border-radius:99px;background:#f0e4dc;overflow:hidden}
+.avx-word-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b88968,#d9a6a6)}
+.avx-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}
+.avx-calendar span{display:grid;place-items:center;min-height:35px;border-radius:9px;background:#fff;border:1px solid #eee3db;font-size:10px}
+.avx-calendar span.today{background:#4a3025;color:#fff}
+@media(max-width:700px){
+ .avx-author-bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(4,1fr);left:0;right:0;bottom:0;z-index:11000;padding:5px 8px calc(5px + env(safe-area-inset-bottom));background:rgba(255,253,249,.97);backdrop-filter:blur(16px);border-top:1px solid rgba(74,48,37,.13);box-shadow:0 -8px 28px rgba(55,35,27,.10)}
+ .writer-lounge{padding:12px 12px 84px!important}
+ .writer-sidebar{display:none!important}
+ .writer-topbar{padding:4px 2px 0}
+ .writer-title{font-size:34px}
+ .writer-actions{gap:6px}
+ .writer-action{min-height:42px}
+ .writer-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .writer-dashboard-grid{display:block}
+ .writer-right-stack{margin-top:12px}
+ .avx-profile-actions{grid-template-columns:1fr}
+ .avx-analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .avx-word-row{grid-template-columns:90px 1fr 42px}
+}
+
 </style>
 
 <style id="avx-author-center-elegant-icons">
@@ -7687,6 +7729,11 @@ body.avx-overlay-active {
 @media(max-width:560px){.chapter-row{grid-template-columns:minmax(0,1fr) auto auto 32px;gap:5px}.chapter-price-chip{font-size:7px;padding:5px 6px}.avx-locked-chapter{margin:22px auto;padding:28px 17px}}
 </style>
 
+
+<style id="avx-author-mobile-nav-final">
+@media(max-width:700px){.avx-author-bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(4,1fr);left:0;right:0;bottom:0;z-index:11000;padding:5px 8px calc(5px + env(safe-area-inset-bottom));background:rgba(255,253,249,.97);backdrop-filter:blur(16px);border-top:1px solid rgba(74,48,37,.13);box-shadow:0 -8px 28px rgba(55,35,27,.10)}.writer-lounge{padding:12px 12px 84px!important}.writer-sidebar{display:none!important}.writer-title{font-size:34px}.writer-actions{gap:6px}.writer-action{min-height:42px}.writer-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.writer-dashboard-grid{display:block}.writer-right-stack{margin-top:12px}.avx-profile-actions{grid-template-columns:1fr}.avx-analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.avx-word-row{grid-template-columns:90px 1fr 42px}}
+@media(min-width:701px){.avx-author-bottom-nav{display:none!important}}
+</style>
 </head>
 <body>
 <header class="site-header avx-sketch-header">
@@ -9105,7 +9152,17 @@ async function openAuthorHome(){
         </aside>
       </div>
     </main>
+    <nav class="avx-author-bottom-nav" aria-label="Author navigation">
+      <button type="button" class="active" id="avx-author-home"><span class="avx-nav-ico">⌂</span>HOME</button>
+      <button type="button" id="avx-author-writer"><span class="avx-nav-ico">✎</span>WRITER</button>
+      <button type="button" id="avx-author-dashboard"><span class="avx-nav-ico">▥</span>DASHBOARD</button>
+      <button type="button" id="avx-author-profile"><span class="avx-nav-ico">♙</span>MY PROFILE</button>
+    </nav>
   </div></div>`);
+  document.getElementById('avx-author-home').onclick=()=>{close()};
+  document.getElementById('avx-author-writer').onclick=()=>{document.querySelectorAll('.avx-author-bottom-nav button').forEach(x=>x.classList.remove('active'));document.getElementById('avx-author-writer').classList.add('active');document.getElementById('dash-list')?.scrollIntoView({behavior:'smooth',block:'start'});};
+  document.getElementById('avx-author-dashboard').onclick=()=>{document.querySelectorAll('.avx-author-bottom-nav button').forEach(x=>x.classList.remove('active'));document.getElementById('avx-author-dashboard').classList.add('active');openWriterAnalytics();};
+  document.getElementById('avx-author-profile').onclick=()=>{document.querySelectorAll('.avx-author-bottom-nav button').forEach(x=>x.classList.remove('active'));document.getElementById('avx-author-profile').classList.add('active');openWriterProfileCenter();};
   document.getElementById('dash-home').onclick=close;
   document.getElementById('dash-logout').onclick=logout;
   document.getElementById('dash-profile').onclick=openProfileEditor;
@@ -9127,6 +9184,68 @@ async function openAuthorHome(){
     loadMine();
   });
   loadMine();
+}
+
+
+async function openWriterAnalytics(){
+  const main=document.querySelector('.writer-main');if(!main)return;
+  main.innerHTML=`<div class="writer-topbar"><div><div class="writer-kicker">AVANITAXX STORIES · AUTHOR INSIGHTS</div><div class="writer-title">Dashboard</div><div class="writer-subtitle">A clear overview of your publishing activity and story performance.</div></div><button class="writer-action" id="avx-dashboard-back" type="button">← ALL STORIES</button></div>
+  <section class="writer-workspace"><div class="writer-workspace-head"><div><div class="writer-list-label">Overview</div><h2 class="writer-workspace-title">Your writing at a glance</h2></div></div>
+  <div class="avx-analytics-grid"><div class="avx-analytics-card"><small>ALL STORIES</small><strong id="avx-analytics-stories">—</strong></div><div class="avx-analytics-card"><small>PUBLISHED</small><strong id="avx-analytics-published">—</strong></div><div class="avx-analytics-card"><small>UNIQUE READERS</small><strong id="avx-analytics-readers">—</strong></div><div class="avx-analytics-card"><small>FOLLOWERS</small><strong>—</strong><small style="display:block;margin-top:5px;letter-spacing:0">Follower data not currently connected.</small></div><div class="avx-analytics-card"><small>PUBLISHED WORDS</small><strong id="avx-analytics-words">—</strong></div><div class="avx-analytics-card"><small>WRITING GOAL</small><strong>Keep going</strong></div></div></section>
+  <section class="writer-workspace" style="margin-top:14px"><div class="writer-workspace-head"><div><div class="writer-list-label">Published Words</div><h2 class="writer-workspace-title">Words by story</h2></div></div><div id="avx-word-chart" class="avx-word-bars">Loading published word counts…</div></section>
+  <section class="writer-workspace" style="margin-top:14px"><div class="writer-workspace-head"><div><div class="writer-list-label">Writing Planner</div><h2 class="writer-workspace-title">Calendar</h2></div></div><div id="avx-calendar-label" class="writer-subtitle"></div><div id="avx-calendar" class="avx-calendar"></div></section>`;
+  document.getElementById('avx-dashboard-back').onclick=()=>openAuthorHome();
+  try{
+    const sr=await sb.from('stories').select('id,title,published,updated_at').eq('owner_id',session.user.id).order('updated_at',{ascending:false});
+    if(sr.error)throw sr.error;
+    const stories=sr.data||[], published=stories.filter(x=>x.published);
+    const ids=stories.map(x=>x.id);
+    let wordsByStory={},uniqueReaders=0;
+    if(ids.length){
+      const cr=await sb.from('chapters').select('story_id,content').in('story_id',ids);
+      (cr.data||[]).forEach(c=>{if(!published.some(x=>x.id===c.story_id))return;const plain=String(c.content||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/\\s+/g,' ').trim();wordsByStory[c.story_id]=(wordsByStory[c.story_id]||0)+(plain?plain.split(/\\s+/).length:0)});
+      const insightRows=await Promise.all(published.map(async st=>await getStoryReadInsights(st.id)));
+      uniqueReaders=insightRows.reduce((sum,x)=>sum+Number(x?.unique_readers||0),0);
+    }
+    const totalWords=Object.values(wordsByStory).reduce((a,b)=>a+b,0);
+    document.getElementById('avx-analytics-stories').textContent=stories.length;
+    document.getElementById('avx-analytics-published').textContent=published.length;
+    document.getElementById('avx-analytics-readers').textContent=uniqueReaders;
+    document.getElementById('avx-analytics-words').textContent=totalWords.toLocaleString();
+    const max=Math.max(1,...Object.values(wordsByStory));
+    document.getElementById('avx-word-chart').innerHTML=published.length?published.map(st=>{const w=wordsByStory[st.id]||0;return `<div class="avx-word-row"><span title="${esc(st.title||'Untitled')}">${esc(st.title||'Untitled')}</span><div class="avx-word-track"><span style="width:${Math.round(w/max*100)}%"></span></div><b>${w.toLocaleString()}</b></div>`}).join(''):'<div class="empty">No published stories yet.</div>';
+  }catch(e){console.warn('Author analytics unavailable',e);const chart=document.getElementById('avx-word-chart');if(chart)chart.textContent='Unable to load story analytics right now.';}
+  const now=new Date(),year=now.getFullYear(),month=now.getMonth(),first=new Date(year,month,1).getDay(),days=new Date(year,month+1,0).getDate();
+  document.getElementById('avx-calendar-label').textContent=now.toLocaleDateString('en',{month:'long',year:'numeric'});
+  document.getElementById('avx-calendar').innerHTML=['S','M','T','W','T','F','S'].map(x=>`<span style="font-weight:900;background:#f7eee8">${x}</span>`).join('')+Array.from({length:first},()=>'<span></span>').join('')+Array.from({length:days},(_,i)=>`<span class="${i+1===now.getDate()?'today':''}">${i+1}</span>`).join('');
+}
+async function openWriterProfileCenter(){
+  const main=document.querySelector('.writer-main');if(!main)return;
+  const profile=await getAuthorTimelineProfile(session.user.id);
+  const display=(profile?.pen_name||profile?.display_name||session.user.user_metadata?.full_name||session.user.email?.split('@')[0]||'Author');
+  main.innerHTML=`<div class="writer-topbar"><div><div class="writer-kicker">AVANITAXX STORIES · AUTHOR ACCOUNT</div><div class="writer-title">My Profile</div><div class="writer-subtitle">Your author identity, rewards, community, messages, and support.</div></div></div>
+  <section class="writer-workspace"><div class="writer-kicker">AUTHOR DETAILS</div><h2 class="writer-workspace-title">${esc(display)}</h2><p class="writer-subtitle">${esc(session.user.email||'')}</p><div class="avx-profile-actions">
+  <button class="avx-profile-action" id="avx-profile-details"><span class="ico">♙</span><span><b>WRITER DETAILS</b><small>Edit your public author profile</small></span></button>
+  <button class="avx-profile-action" id="avx-profile-badge"><span class="ico">🏅</span><span><b>BADGE & LEVEL</b><small>Author recognition</small></span></button>
+  <button class="avx-profile-action" id="avx-profile-earnings"><span class="ico">₱</span><span><b>EARNINGS</b><small>Open wallet and earnings</small></span></button>
+  <button class="avx-profile-action" id="avx-profile-lounge"><span class="ico">☕</span><span><b>AUTHOR'S LOUNGE</b><small>Connect with the author community</small></span></button>
+  <button class="avx-profile-action" id="avx-profile-inbox"><span class="ico">✉</span><span><b>INBOX</b><small>Messages and notifications</small></span></button>
+  <button class="avx-profile-action" id="avx-profile-review"><span class="ico">✎</span><span><b>REVIEW</b><small>Send feedback directly to admin</small></span></button>
+  </div></section>
+  <section class="writer-workspace" style="margin-top:14px"><div class="writer-kicker">AUTHOR STATUS</div><h3 class="writer-workspace-title">Badge & Level</h3><p class="writer-subtitle">Your official badge and level will appear here when the author-rank system is connected.</p></section>`;
+  document.getElementById('avx-profile-details').onclick=openProfileEditor;
+  document.getElementById('avx-profile-badge').onclick=()=>alert('Your author badge and level will be displayed here once the ranking system is connected.');
+  document.getElementById('avx-profile-earnings').onclick=openAuthorWalletTab;
+  document.getElementById('avx-profile-lounge').onclick=openOwnerTimeline;
+  document.getElementById('avx-profile-inbox').onclick=()=>{if(typeof openNotifications==='function')openNotifications();else alert('Inbox is not available right now.');};
+  document.getElementById('avx-profile-review').onclick=openAuthorReview;
+}
+function openAuthorReview(){
+  const main=document.querySelector('.writer-main');if(!main)return;
+  main.innerHTML=`<div class="writer-topbar"><div><div class="writer-kicker">AVANITAXX STORIES · SUPPORT</div><div class="writer-title">Review Box</div><div class="writer-subtitle">Share your review, suggestion, or concern with the Avanitaxx Stories admin.</div></div><button class="writer-action" id="avx-review-back" type="button">← MY PROFILE</button></div>
+  <form class="avx-review-form" id="avx-review-form"><label for="avx-review-subject">SUBJECT</label><input id="avx-review-subject" required maxlength="140" placeholder="What would you like to share?"><label for="avx-review-message">YOUR REVIEW</label><textarea id="avx-review-message" required maxlength="6000" placeholder="Write your feedback here…"></textarea><p class="help">This opens your email app with the review addressed to the Avanitaxx Stories admin.</p><button class="writer-action primary" type="submit">SEND REVIEW TO ADMIN</button></form>`;
+  document.getElementById('avx-review-back').onclick=openWriterProfileCenter;
+  document.getElementById('avx-review-form').onsubmit=e=>{e.preventDefault();const subject=document.getElementById('avx-review-subject').value.trim();const message=document.getElementById('avx-review-message').value.trim();if(!subject||!message)return;const body=`Author: ${session.user.email||'Signed-in author'}\\n\\n${message}`;window.location.href=`mailto:adminavanitaxxstories@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;};
 }
 
 async function openAuthorWalletTab(){
