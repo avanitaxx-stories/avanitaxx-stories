@@ -9101,8 +9101,9 @@ async function openMyLibrary(){
 async function openAuthorHome(){
   await refreshSession();if(!session){openAuth('author');return}
   const signedInUser=session.user;
-  const signedInProfile=await getAuthorTimelineProfile(signedInUser.id);
-  const authorDisplayName=(signedInProfile?.pen_name||signedInProfile?.display_name||signedInUser.user_metadata?.full_name||signedInUser.user_metadata?.name||signedInUser.email?.split('@')[0]||'Author').trim();
+  // Render the workspace immediately. Profile lookup is optional decoration and
+  // must never block the Author Lounge from opening on a slow connection.
+  const authorDisplayName=(signedInUser.user_metadata?.full_name||signedInUser.user_metadata?.name||signedInUser.email?.split('@')[0]||'Author').trim();
   open(`<div class="panel"><div class="writer-lounge">
     <aside class="writer-sidebar">
       <div class="writer-sidebar-brand">Avanitaxx <span>Stories</span></div>
@@ -13180,57 +13181,42 @@ if(type==='chat'){document.getElementById('home-chat-btn')?.click();return}});</
 <script id="avx-global-author-nav-actions">
 (()=>{
  const nav=document.getElementById('avx-global-author-nav'); if(!nav)return;
+ if(nav.dataset.avxBound==='1')return;
+ nav.dataset.avxBound='1';
  nav.addEventListener('click',async e=>{
   const button=e.target.closest('button[id^="avx-author-"]'); if(!button)return;
+  e.preventDefault();
   const id=button.id;
   nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===button));
   if(id==='avx-author-home'){
-   if(typeof close==='function')close();
+   if(document.getElementById('overlay')?.classList.contains('open'))close();
    window.scrollTo({top:0,behavior:'smooth'});
    return;
   }
-  if(typeof session==='undefined'||!session){ if(typeof openAuthorHome==='function') await openAuthorHome(); return; }
-  if(!document.querySelector('.writer-main') && typeof openAuthorHome==='function') await openAuthorHome();
-  const target=document.getElementById(id);
-  if(target && typeof target.onclick==='function') await target.onclick.call(target);
+  try{
+   if(!document.querySelector('#overlay.open .writer-lounge')){
+    await openAuthorHome();
+   }
+   if(!document.querySelector('#overlay.open .writer-lounge'))return;
+   if(id==='avx-author-writer'){
+    document.getElementById('dash-list')?.scrollIntoView({behavior:'smooth',block:'start'});
+   }else if(id==='avx-author-dashboard'){
+    await openWriterAnalytics();
+   }else if(id==='avx-author-profile'){
+    await openWriterProfileCenter();
+   }
+  }catch(err){
+   console.error('Author navigation failed:',err);
+   const box=document.getElementById('overlay');
+   if(box)box.innerHTML='<div class="modal"><h2>Unable to open Author Lounge</h2><p>Please refresh the page and sign in again. If the issue continues, check your connection.</p><button class="btn" type="button" onclick="close()">CLOSE</button></div>';
+   if(box)box.className='open';
+  }
  });
 })();
 </script>
 
 
-<script id="avx-global-author-navigation-click-fix">
-(function(){
-  if(window.__avxGlobalAuthorNavBound)return;
-  window.__avxGlobalAuthorNavBound=true;
-  document.addEventListener('click',async function(e){
-    const button=e.target.closest?.('#avx-global-author-nav button');
-    if(!button)return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    const id=button.id;
-    document.querySelectorAll('#avx-global-author-nav button').forEach(x=>x.classList.toggle('active',x===button));
-    if(id==='avx-author-home'){
-      const overlay=document.getElementById('overlay');
-      if(overlay?.classList.contains('open'))close();
-      window.scrollTo({top:0,behavior:'smooth'});
-      return;
-    }
-    // Open the author workspace first; its original handlers are only initialized
-    // after the workspace has been rendered, so the global dock must not depend on them.
-    if(!document.querySelector('#overlay.open .writer-lounge')){
-      await openAuthorHome();
-      if(!document.querySelector('#overlay.open .writer-lounge'))return;
-    }
-    if(id==='avx-author-writer'){
-      document.getElementById('dash-list')?.scrollIntoView({behavior:'smooth',block:'start'});
-    }else if(id==='avx-author-dashboard'){
-      openWriterAnalytics();
-    }else if(id==='avx-author-profile'){
-      openWriterProfileCenter();
-    }
-  },true);
-})();
-</script>
+
 <style id="avx-hide-duplicate-header-actions-on-mobile">
 @media(max-width:760px){
   /* Keep profile and notification controls on desktop; mobile uses the bottom dock. */
