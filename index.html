@@ -7730,9 +7730,12 @@ body.avx-overlay-active {
 </style>
 
 
-<style id="avx-author-mobile-nav-final">
-@media(max-width:700px){.avx-author-bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(4,1fr);left:0;right:0;bottom:0;z-index:11000;padding:5px 8px calc(5px + env(safe-area-inset-bottom));background:rgba(255,253,249,.97);backdrop-filter:blur(16px);border-top:1px solid rgba(74,48,37,.13);box-shadow:0 -8px 28px rgba(55,35,27,.10)}.writer-lounge{padding:12px 12px 84px!important}.writer-sidebar{display:none!important}.writer-title{font-size:34px}.writer-actions{gap:6px}.writer-action{min-height:42px}.writer-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.writer-dashboard-grid{display:block}.writer-right-stack{margin-top:12px}.avx-profile-actions{grid-template-columns:1fr}.avx-analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.avx-word-row{grid-template-columns:90px 1fr 42px}}
-@media(min-width:701px){.avx-author-bottom-nav{display:none!important}}
+<style id="avx-author-bottom-nav-fixed">
+/* Persistent author navigation: visible on phone, tablet and desktop. */
+.avx-author-bottom-nav{position:fixed!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));left:50%;transform:translateX(-50%);bottom:0;width:min(100%,620px);z-index:11000;padding:7px 12px calc(7px + env(safe-area-inset-bottom));background:rgba(255,253,249,.98);backdrop-filter:blur(16px);border:1px solid rgba(74,48,37,.13);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -8px 28px rgba(55,35,27,.12)}
+.avx-author-bottom-nav button{min-height:58px;padding:5px 4px;cursor:pointer}
+.writer-lounge{padding-bottom:92px!important}
+@media(max-width:700px){.writer-lounge{padding:12px 12px 92px!important}.writer-sidebar{display:none!important}.writer-title{font-size:34px}.writer-actions{gap:6px}.writer-action{min-height:42px}.writer-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.writer-dashboard-grid{display:block}.writer-right-stack{margin-top:12px}.avx-profile-actions{grid-template-columns:1fr}.avx-analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.avx-word-row{grid-template-columns:90px 1fr 42px}}
 </style>
 </head>
 <body>
@@ -9160,7 +9163,7 @@ async function openAuthorHome(){
     </nav>
   </div></div>`);
   document.getElementById('avx-author-home').onclick=()=>{close()};
-  document.getElementById('avx-author-writer').onclick=()=>{document.querySelectorAll('.avx-author-bottom-nav button').forEach(x=>x.classList.remove('active'));document.getElementById('avx-author-writer').classList.add('active');document.getElementById('dash-list')?.scrollIntoView({behavior:'smooth',block:'start'});};
+  document.getElementById('avx-author-writer').onclick=()=>{document.querySelectorAll('.avx-author-bottom-nav button').forEach(x=>x.classList.remove('active'));document.getElementById('avx-author-writer').classList.add('active');document.querySelector('.writer-main')?.scrollTo?.({top:0,behavior:'smooth'});document.getElementById('dash-list')?.scrollIntoView({behavior:'smooth',block:'start'});};
   document.getElementById('avx-author-dashboard').onclick=()=>{document.querySelectorAll('.avx-author-bottom-nav button').forEach(x=>x.classList.remove('active'));document.getElementById('avx-author-dashboard').classList.add('active');openWriterAnalytics();};
   document.getElementById('avx-author-profile').onclick=()=>{document.querySelectorAll('.avx-author-bottom-nav button').forEach(x=>x.classList.remove('active'));document.getElementById('avx-author-profile').classList.add('active');openWriterProfileCenter();};
   document.getElementById('dash-home').onclick=close;
