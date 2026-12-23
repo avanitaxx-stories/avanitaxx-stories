@@ -8900,6 +8900,59 @@ async function recordChapterView(storyId,chapterId){
   if(!session||!storyId||!chapterId)return;try{const completedKey=`avx_read_once:${session.user.id}:${storyId}:${chapterId}`;let alreadyCounted=false;try{alreadyCounted=localStorage.getItem(completedKey)==='1'}catch{}if(alreadyCounted)return;const r=await sb.rpc('record_chapter_read_once',{p_story_id:storyId,p_chapter_id:chapterId});if(r?.error){console.warn('Reader analytics unavailable',r.error);return}const result=r.data||{};if(result.counted){currentStory.views=Number(result.story_views||currentStory.views||0);try{localStorage.setItem(completedKey,'1')}catch{}}
     const cc=document.getElementById('engage-counts');if(cc){const count=await getCounts(storyId);cc.textContent=`${count.likes} likes • ${count.comments} comments • ${(Number(result.story_views??currentStory.views)||0).toLocaleString()} reads`;}
   }catch(e){console.warn('Reader analytics unavailable',e)}}
+async function unlockCurrentChapter(){
+  const chapter=currentStory?.chapters?.[currentChapter];
+  const button=document.getElementById('unlock-current-chapter');
+  const status=document.getElementById('unlock-chapter-status');
+  const setStatus=(message)=>{if(status)status.textContent=message};
+  if(!chapter?.id||!chapter.is_locked){setStatus('This chapter is already available.');return}
+  if(!session?.user?.id){openAuth('reader');return}
+  if(!button)return;
+  button.disabled=true;
+  button.textContent='PROCESSING UNLOCK…';
+  setStatus('Checking your wallet and securely processing the unlock…');
+  try{
+    const {data,error}=await sb.rpc('avx_unlock_chapter',{p_chapter_id:chapter.id});
+    if(error)throw error;
+    if(!data||data.success!==true){
+      const code=String(data?.error||'unlock_failed');
+      if(code==='insufficient_coins'){
+        setStatus(`Not enough coins. Required: ${Number(data.required_coins||chapter.unlock_price_coins)}. Your balance: ${Number(data.balance_coins||0)}.`);
+      }else if(code==='already_unlocked'){
+        setStatus('This chapter is already unlocked. Refreshing access…');
+      }else if(code==='chapter_not_available'){
+        setStatus('This chapter is no longer available for purchase. Please refresh the story.');
+      }else if(code==='invalid_chapter_price'){
+        setStatus('This chapter price is not configured correctly. Please contact the author.');
+      }else{
+        setStatus(data?.message||'The chapter could not be unlocked. No coins were charged. Please try again later.');
+      }
+      if(code!=='already_unlocked')return;
+    }
+    const [readable,catalog]=await Promise.all([
+      sb.from('chapters').select('*').eq('story_id',currentStory.id).order('chapter_number',{ascending:true}),
+      sb.rpc('get_story_chapter_catalog',{p_story_id:currentStory.id})
+    ]);
+    if(readable.error)throw readable.error;
+    if(catalog.error)throw catalog.error;
+    const readableByNumber=new Map((readable.data||[]).map(row=>[Number(row.chapter_number),row]));
+    currentStory.chapters=(catalog.data||[]).map(meta=>{
+      const full=readableByNumber.get(Number(meta.chapter_number));
+      if(full)return {...full,is_locked:false,unlock_price_coins:Number(meta.unlock_price_coins)||0};
+      return {id:meta.chapter_id,story_id:currentStory.id,chapter_number:Number(meta.chapter_number),title:meta.chapter_title||('Chapter '+meta.chapter_number),content:'',published:true,unlock_price_coins:Number(meta.unlock_price_coins)||0,is_locked:true,is_free:!!meta.is_free};
+    });
+    const refreshed=currentStory.chapters[currentChapter];
+    if(!refreshed||refreshed.is_locked)throw new Error('The payment was processed, but chapter access has not refreshed. Please reopen the story.');
+    await recordChapterView(currentStory.id,refreshed.id);
+    renderReader(false);
+  }catch(err){
+    console.error('Chapter unlock failed:',err);
+    setStatus('Unlock failed: '+(err?.message||'Please try again. If your balance changed, do not retry; contact support so the transaction can be checked.'));
+    button.disabled=false;
+    button.textContent=`UNLOCK FOR ${Number(chapter.unlock_price_coins)||2} COINS`;
+  }
+}
+
 function readerPageBlocks(content,mode='desktop'){
   const clean=renderContent(content||'');
   // Keep all common editor blocks so every published book uses the same reader.
@@ -8976,7 +9029,7 @@ function renderReader(restoreScroll=true){
     </div>
     <main class="reader-scroll" id="reader-scroll">
       <article class="reader-scroll-page">
-        <div class="reader-page-content" id="reader-page-content">${c.is_locked?`<section class="avx-locked-chapter"><div class="avx-locked-icon">🔒</div><div class="avx-locked-kicker">AVANITAXX STORIES · PREMIUM CHAPTER</div><h2>${esc(c.title||('Chapter '+(currentChapter+1)))}</h2><p>This chapter is locked. Unlocking will become available after the secure Coin purchase service is activated.</p><div class="avx-locked-price">${Number(c.unlock_price_coins)||2} COINS</div><button class="btn" type="button" disabled>UNLOCK NOT AVAILABLE YET</button><p>No Coins have been charged. Please check back later.</p></section>`:(renderContent(c.content||'')||'<div class="reader-page-empty">This chapter has no text yet.</div>')}</div>
+        <div class="reader-page-content" id="reader-page-content">${c.is_locked?`<section class="avx-locked-chapter"><div class="avx-locked-icon">🔒</div><div class="avx-locked-kicker">AVANITAXX STORIES · PREMIUM CHAPTER</div><h2>${esc(c.title||('Chapter '+(currentChapter+1)))}</h2><p>Unlock this chapter with your wallet coins. The charge is made securely and only once for your account.</p><div class="avx-locked-price">${Number(c.unlock_price_coins)||2} COINS</div><button class="btn" id="unlock-current-chapter" type="button">UNLOCK FOR ${Number(c.unlock_price_coins)||2} COINS</button><p id="unlock-chapter-status" role="status" aria-live="polite">Your chapter access will remain unlocked after purchase.</p></section>`:(renderContent(c.content||'')||'<div class="reader-page-empty">This chapter has no text yet.</div>')}</div>
         <div class="reader-chapter-end"><span>— END OF ${esc(c.title||('CHAPTER '+(currentChapter+1))).toUpperCase()} —</span></div>
         ${currentChapter<currentStory.chapters.length-1?`<div class="reader-next-chapter-wrap"><button class="btn" id="next-chapter-bottom">NEXT CHAPTER →</button></div>`:''}
         <div class="reader-engagement-book"><div class="engagement-chapter-note">Enjoying this chapter? Share the book or leave a comment.</div><div class="engage-row"><button class="btn alt" id="like-story">♡ LIKE</button><button class="btn alt" id="share-story">↗ SHARE BOOK</button><button class="btn alt library-save" id="reader-library" data-story-id="${esc(currentStory.id)}" type="button">＋ ADD LIBRARY</button><span id="engage-counts" class="meta">Loading…</span></div><label>COMMENTS & REPLIES</label><textarea id="comment-text" class="field" placeholder="Share your thoughts about this book…"></textarea><button class="btn" id="comment-post" style="margin-top:9px">POST COMMENT</button><div id="comment-status" class="status"></div><div id="comments-list" style="margin-top:12px">Loading comments…</div></div>
@@ -8986,6 +9039,9 @@ function renderReader(restoreScroll=true){
 
   const overlay=document.getElementById('overlay');
   overlay.innerHTML='';overlay.appendChild(root);overlay.className='open reader-overlay';overlay.setAttribute('aria-hidden','false');document.body.classList.add('avx-overlay-active');
+
+  const unlockButton=root.querySelector('#unlock-current-chapter');
+  if(unlockButton)unlockButton.addEventListener('click',unlockCurrentChapter);
 
   const sc=root.querySelector('#reader-scroll');
   const progress=getReaderProgress(currentStory.id);
