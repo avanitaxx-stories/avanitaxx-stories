@@ -1,4 +1,4 @@
- <!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <link rel="manifest" href="./manifest.json">
@@ -9246,14 +9246,66 @@ async function openAuthorHome(){
 }
 
 
+async function openPlatformEarnings(){
+  const main=document.querySelector('.writer-main');if(!main)return;
+  if(!(await isOwnerAccount())){alert('This section is available to the site owner only.');return;}
+  main.innerHTML=`<div class="writer-topbar"><div><div class="writer-kicker">AVANITAXX STORIES · OWNER ONLY</div><div class="writer-title">Platform Earnings</div><div class="writer-subtitle">Chapter-unlock revenue, platform share, and transaction history.</div></div><button class="writer-action" id="avx-platform-earnings-back" type="button">← DASHBOARD</button></div>
+  <section class="writer-workspace"><div class="writer-workspace-head"><div><div class="writer-list-label">Revenue overview</div><h2 class="writer-workspace-title">Platform share at a glance</h2></div><button class="writer-action" id="avx-platform-earnings-refresh" type="button">↻ REFRESH</button></div>
+  <div class="avx-analytics-grid" id="avx-platform-earnings-cards"><div class="avx-analytics-card"><small>PLATFORM SHARE</small><strong>Loading…</strong></div></div>
+  <p class="writer-subtitle" style="margin-top:12px">Peso estimate uses the current site display conversion: 10 coins = ₱1. This is an estimate, not a cash payout balance.</p></section>
+  <section class="writer-workspace" style="margin-top:14px"><div class="writer-workspace-head"><div><div class="writer-list-label">Daily & monthly</div><h2 class="writer-workspace-title">Platform earnings</h2></div></div><div class="avx-analytics-grid" id="avx-platform-period-cards"><div class="avx-analytics-card"><strong>Loading…</strong></div></div></section>
+  <section class="writer-workspace" style="margin-top:14px"><div class="writer-workspace-head"><div><div class="writer-list-label">Chapter unlocks</div><h2 class="writer-workspace-title">Transaction history</h2></div></div><div id="avx-platform-earnings-history" class="avx-wallet-empty">Loading transactions…</div></section>`;
+  document.getElementById('avx-platform-earnings-back').onclick=openWriterAnalytics;
+  document.getElementById('avx-platform-earnings-refresh').onclick=loadPlatformEarnings;
+  await loadPlatformEarnings();
+}
+async function loadPlatformEarnings(){
+  if(!(await isOwnerAccount()))return;
+  const cards=document.getElementById('avx-platform-earnings-cards');
+  const periods=document.getElementById('avx-platform-period-cards');
+  const history=document.getElementById('avx-platform-earnings-history');
+  if(!cards||!periods||!history)return;
+  cards.innerHTML='<div class="avx-analytics-card"><strong>Loading…</strong></div>';
+  try{
+    const {data,error}=await sb.rpc('avx_get_platform_earnings',{p_limit:100});
+    if(error)throw error;
+    const summary=data?.summary||{};
+    const n=k=>Number(summary[k]||0);
+    const coins=v=>`${v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} coins`;
+    const php=v=>`₱${(v/10).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+    cards.innerHTML=[
+      ['TOTAL PLATFORM SHARE',n('total_platform_coins'),php(n('total_platform_coins'))],
+      ['TOTAL COINS SPENT',n('total_gross_coins'),php(n('total_gross_coins'))],
+      ['TOTAL CHAPTER UNLOCKS',n('total_unlocks'),`${Number(summary.total_unlocks||0).toLocaleString()} unlocks`],
+      ['AUTHOR SHARE',n('total_author_coins'),php(n('total_author_coins'))]
+    ].map(([label,value,peso])=>`<div class="avx-analytics-card"><small>${label}</small><strong>${label==='TOTAL CHAPTER UNLOCKS'?Number(value).toLocaleString():coins(value)}</strong><small style="display:block;margin-top:5px;letter-spacing:0">${peso}</small></div>`).join('');
+    periods.innerHTML=[
+      ['TODAY · PLATFORM SHARE',n('today_platform_coins')],
+      ['THIS MONTH · PLATFORM SHARE',n('month_platform_coins')],
+      ['TODAY · COINS SPENT',n('today_gross_coins')],
+      ['THIS MONTH · COINS SPENT',n('month_gross_coins')]
+    ].map(([label,value])=>`<div class="avx-analytics-card"><small>${label}</small><strong>${coins(value)}</strong><small style="display:block;margin-top:5px;letter-spacing:0">${php(value)} estimated</small></div>`).join('');
+    const rows=Array.isArray(data?.transactions)?data.transactions:[];
+    history.innerHTML=rows.length?rows.map(r=>{
+      const date=r.created_at?new Date(r.created_at).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'}):'—';
+      return `<article class="avx-wallet-history-row"><div><b>Chapter unlock</b><small>${esc(r.story_title||'Story')} · ${esc(r.chapter_title||'Chapter')} · ${date}</small><small>Status: ${esc(r.status||'pending')} · Ref: ${esc(String(r.source_id||'').slice(0,8))}</small></div><div style="text-align:right"><b>+${coins(Number(r.platform_coins||0))}</b><small>${php(Number(r.platform_coins||0))}</small><small>Gross: ${coins(Number(r.gross_coins||0))}</small></div></article>`;
+    }).join(''):'<div class="avx-wallet-empty">No chapter-unlock transactions recorded yet.</div>';
+  }catch(e){
+    console.error('Platform earnings unavailable',e);
+    cards.innerHTML='<div class="avx-wallet-empty">Unable to load platform earnings. Check the SQL function and owner access.</div>';
+    periods.innerHTML='';history.textContent=e?.message||'Unable to load transaction history.';
+  }
+}
+
 async function openWriterAnalytics(){
   const main=document.querySelector('.writer-main');if(!main)return;
-  main.innerHTML=`<div class="writer-topbar"><div><div class="writer-kicker">AVANITAXX STORIES · AUTHOR INSIGHTS</div><div class="writer-title">Dashboard</div><div class="writer-subtitle">A clear overview of your publishing activity and story performance.</div></div><button class="writer-action" id="avx-dashboard-back" type="button">← ALL STORIES</button></div>
+  main.innerHTML=`<div class="writer-topbar"><div><div class="writer-kicker">AVANITAXX STORIES · AUTHOR INSIGHTS</div><div class="writer-title">Dashboard</div><div class="writer-subtitle">A clear overview of your publishing activity and story performance.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="writer-action" id="avx-platform-earnings-open" type="button" style="display:none">₱ PLATFORM EARNINGS</button><button class="writer-action" id="avx-dashboard-back" type="button">← ALL STORIES</button></div></div>
   <section class="writer-workspace"><div class="writer-workspace-head"><div><div class="writer-list-label">Overview</div><h2 class="writer-workspace-title">Your writing at a glance</h2></div></div>
   <div class="avx-analytics-grid"><div class="avx-analytics-card"><small>ALL STORIES</small><strong id="avx-analytics-stories">—</strong></div><div class="avx-analytics-card"><small>PUBLISHED</small><strong id="avx-analytics-published">—</strong></div><div class="avx-analytics-card"><small>UNIQUE READERS</small><strong id="avx-analytics-readers">—</strong></div><div class="avx-analytics-card"><small>FOLLOWERS</small><strong>—</strong><small style="display:block;margin-top:5px;letter-spacing:0">Follower data not currently connected.</small></div><div class="avx-analytics-card"><small>PUBLISHED WORDS</small><strong id="avx-analytics-words">—</strong></div><div class="avx-analytics-card"><small>WRITING GOAL</small><strong>Keep going</strong></div></div></section>
   <section class="writer-workspace" style="margin-top:14px"><div class="writer-workspace-head"><div><div class="writer-list-label">Published Words</div><h2 class="writer-workspace-title">Words by story</h2></div></div><div id="avx-word-chart" class="avx-word-bars">Loading published word counts…</div></section>
   <section class="writer-workspace" style="margin-top:14px"><div class="writer-workspace-head"><div><div class="writer-list-label">Writing Planner</div><h2 class="writer-workspace-title">Calendar</h2></div></div><div id="avx-calendar-label" class="writer-subtitle"></div><div id="avx-calendar" class="avx-calendar"></div></section>`;
   document.getElementById('avx-dashboard-back').onclick=()=>openAuthorHome();
+  const platformBtn=document.getElementById('avx-platform-earnings-open');if(platformBtn&&(await isOwnerAccount())){platformBtn.style.display='inline-flex';platformBtn.onclick=openPlatformEarnings;}
   try{
     const sr=await sb.from('stories').select('id,title,published,updated_at').eq('owner_id',session.user.id).order('updated_at',{ascending:false});
     if(sr.error)throw sr.error;
