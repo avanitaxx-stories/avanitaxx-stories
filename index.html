@@ -7761,7 +7761,9 @@ body.avx-overlay-active {
       <button id="nav-notifications-btn" type="button" class="avx-header-text-action" aria-label="Notifications" title="Notifications">
         <span class="avx-notification-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9.5a6 6 0 0 0-12 0c0 7-3 7-3 8.5h18c0-1.5-3-1.5-3-8.5Z"/><path d="M10 21h4"/></svg></span>Notifications
       </button>
+      <a class="avx-upgrade-stories-link" href="#avx-featured-stories">Stories</a>
       <button id="nav-author-hub-btn" type="button" class="avx-header-text-action">Writer's Lounge</button>
+      <button id="avx-desktop-dashboard" type="button" class="avx-desktop-dashboard">Dashboard</button>
     </nav>
 
     <div class="nav-actions">
@@ -13360,6 +13362,79 @@ if(type==='chat'){document.getElementById('home-chat-btn')?.click();return}});</
 #avx-global-author-nav{z-index:2147483000!important;pointer-events:auto!important;touch-action:manipulation!important}
 #avx-global-author-nav button{position:relative!important;z-index:1!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
 </style>
+
+
+<!-- AVANITAXX PREMIUM WARM MOCHA UPGRADE V1: additive styles and navigation only. -->
+<style id="avx-premium-mocha-upgrade-v1">
+:root{
+  --avx-espresso:#2b1b16;
+  --avx-mocha:#5b3a2c;
+  --avx-cocoa:#76513f;
+  --avx-rose-beige:#ead4cf;
+  --avx-cream:#fffaf5;
+  --avx-champagne:#c9a66b;
+}
+/* Selected navigation and action surfaces only; reading surfaces remain untouched. */
+.site-header.avx-sketch-header{
+  background:linear-gradient(105deg,rgba(255,250,245,.98),rgba(246,232,222,.96) 58%,rgba(234,212,207,.92))!important;
+  border-bottom:1px solid rgba(91,58,44,.16)!important;
+  box-shadow:0 8px 26px rgba(43,27,22,.07)!important;
+}
+.site-header .navlinks .avx-upgrade-stories-link,
+.site-header .navlinks .avx-desktop-dashboard{
+  display:inline-flex!important;align-items:center;justify-content:center;gap:6px;
+  border:1px solid rgba(91,58,44,.15)!important;border-radius:9px!important;
+  padding:10px 13px!important;margin:auto 0!important;
+  color:#493126!important;background:linear-gradient(135deg,#fffaf5,#ead4cf)!important;
+  font-size:12px!important;font-weight:800!important;letter-spacing:.025em!important;
+  text-decoration:none!important;white-space:nowrap;cursor:pointer;
+  box-shadow:0 4px 12px rgba(43,27,22,.055)!important;
+}
+.site-header .navlinks .avx-desktop-dashboard{
+  color:#fffaf5!important;border-color:rgba(255,255,255,.15)!important;
+  background:linear-gradient(120deg,#2b1b16,#5b3a2c 58%,#8a624c)!important;
+}
+.site-header .navlinks .avx-upgrade-stories-link::after,
+.site-header .navlinks .avx-desktop-dashboard::after{display:none!important}
+.site-header .navlinks .avx-upgrade-stories-link:hover,
+.site-header .navlinks .avx-desktop-dashboard:hover{transform:translateY(-1px);filter:brightness(1.035)}
+.btn:not(.ghost):not(.alt),.writer-action.primary{
+  background:linear-gradient(120deg,#2b1b16,#5b3a2c 58%,#8a624c)!important;
+  border-color:rgba(201,166,107,.32)!important;
+}
+.avx-author-bottom-nav button#avx-author-dashboard,
+#avx-global-author-nav button#avx-author-dashboard{
+  background:linear-gradient(135deg,#2b1b16,#5b3a2c 65%,#8a624c)!important;
+  color:#fffaf5!important;
+  box-shadow:0 5px 14px rgba(43,27,22,.2)!important;
+}
+.avx-author-bottom-nav button.active:not(#avx-author-dashboard),
+#avx-global-author-nav button.active:not(#avx-author-dashboard){
+  background:linear-gradient(135deg,#f8e9e3,#ead4cf)!important;color:#392820!important;
+}
+@media(max-width:1080px){
+  .site-header .navlinks .avx-upgrade-stories-link,
+  .site-header .navlinks .avx-desktop-dashboard{display:none!important}
+}
+</style>
+<script id="avx-premium-mocha-dashboard-nav-v1">
+(function(){
+  function bindDashboard(){
+    const btn=document.getElementById('avx-desktop-dashboard');
+    if(!btn||btn.dataset.bound==='1')return;
+    btn.dataset.bound='1';
+    btn.addEventListener('click',function(){
+      // Reuse the existing role/session-aware Author Dashboard navigation.
+      // No new earnings query, RPC, or permission path is introduced here.
+      const existing=document.getElementById('avx-author-dashboard');
+      if(existing)existing.click();
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindDashboard,{once:true});
+  else bindDashboard();
+})();
+</script>
+
 </body>
 </html>
  
