@@ -42,8 +42,7 @@
 <style>
 :root{--cream:#f8f1e8;--white:#fffdf8;--brown:#4a3025;--toffee:#a8795b;--pink:#d9a6a6;--lightpink:#f3ddda;--gold:#b89562;--muted:#7d685d;--line:#eaded2;--danger:#9b3d38;--ok:#315c38;--shadow:0 18px 55px rgba(74,48,37,.11)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--brown);font-family:Arial,Helvetica,sans-serif}a{text-decoration:none;color:inherit}button,input,textarea,select{font:inherit}button{cursor:pointer}.container{width:min(1180px,92%);margin:auto}.hidden{display:none!important}
-.site-header{position:sticky;top:0;z-index:100;background:rgba(255,253,248,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.nav{min-height:76px;display:flex;align-items:center;gap:22px}
-font:700 25px Georgia,serif;margin-right:auto}.logo span{color:var(--pink)}.navlinks{display:flex;gap:22px;font-size:12px;font-weight:800;letter-spacing:.08em}.navlinks a:hover{color:var(--toffee)}.nav-actions{display:flex;gap:8px;align-items:center}.search{width:150px;border:1px solid #dfd0c5;border-radius:999px;padding:10px 13px;background:#fff;outline:0}.bell{position:relative;min-width:42px}.badge{position:absolute;right:-2px;top:-7px;background:var(--danger);color:#fff;border-radius:999px;padding:2px 6px;font-size:9px;border:2px solid var(--white)}
+.site-header{position:sticky;top:0;z-index:100;background:rgba(255,253,248,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.nav{min-height:76px;display:flex;align-items:center;gap:22px}.logo{font:700 25px Georgia,serif;margin-right:auto}.logo span{color:var(--pink)}.navlinks{display:flex;gap:22px;font-size:12px;font-weight:800;letter-spacing:.08em}.navlinks a:hover{color:var(--toffee)}.nav-actions{display:flex;gap:8px;align-items:center}.search{width:150px;border:1px solid #dfd0c5;border-radius:999px;padding:10px 13px;background:#fff;outline:0}.bell{position:relative;min-width:42px}.badge{position:absolute;right:-2px;top:-7px;background:var(--danger);color:#fff;border-radius:999px;padding:2px 6px;font-size:9px;border:2px solid var(--white)}
 .btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;padding:12px 19px;background:var(--brown);color:#fff;font-size:11px;font-weight:800;letter-spacing:.05em}.btn.alt{background:var(--lightpink);color:var(--brown)}.btn.ghost{background:#fff;color:var(--brown);border:1px solid var(--line)}.btn.danger{background:var(--danger)}.btn:disabled{opacity:.55;cursor:not-allowed}.icon-btn{width:40px;height:40px;padding:0;border-radius:50%}
 .hero{padding:70px 0 55px}.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center}.kicker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--toffee);font-weight:800}h1{font:400 clamp(50px,7vw,86px)/.95 Georgia,serif;letter-spacing:-.045em;margin:14px 0 22px}.hero p{max-width:610px;font-size:17px;line-height:1.75;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}.hero-art{min-height:420px;position:relative;display:flex;justify-content:center;align-items:center}.blob{position:absolute;width:410px;height:410px;background:var(--lightpink);border-radius:48% 52% 60% 40%;transform:rotate(-8deg)}.book{position:relative;width:265px;height:365px;background:linear-gradient(145deg,#6e4837,#b88968);border-radius:5px 12px 12px 5px;color:#fff;padding:28px;box-shadow:18px 25px 55px rgba(74,48,37,.22)}.book:before{content:"";position:absolute;left:16px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.18)}.book .small{font-size:10px;letter-spacing:.18em}.book h2{font:400 42px/.92 Georgia,serif;margin:75px 0 18px}.book .by{font-size:10px;letter-spacing:.12em}
 .section{padding:58px 0}.section.altbg{background:#fffaf4}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:25px}.section-head h2{font:400 39px Georgia,serif;margin:8px 0}.section-head p{color:var(--muted);margin:0}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.story-card{background:var(--white);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 30px rgba(74,48,37,.05);transition:.2s transform,.2s box-shadow}.story-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}.story-cover-btn{display:block;width:100%;padding:0;border:0;background:none}.story-cover{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:linear-gradient(145deg,#8e6249,#d6a5a4)}.cover-fallback{aspect-ratio:2/3;background:linear-gradient(145deg,#8e6249,#d6a5a4);display:flex;align-items:center;justify-content:center;padding:20px;color:#fff;text-align:center;font:28px Georgia,serif}.card-body{padding:15px}.card-title{font:400 19px Georgia,serif;margin:0 0 5px}.meta{font-size:10px;color:var(--muted);line-height:1.55}.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.tag{font-size:9px;padding:6px 8px;background:var(--lightpink);border-radius:999px}.empty{grid-column:1/-1;background:var(--white);border:1px dashed var(--line);border-radius:18px;padding:28px;text-align:center;color:var(--muted)}
@@ -7761,7 +7760,6 @@ body.avx-overlay-active {
       <button id="nav-notifications-btn" type="button" class="avx-header-text-action" aria-label="Notifications" title="Notifications">
         <span class="avx-notification-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9.5a6 6 0 0 0-12 0c0 7-3 7-3 8.5h18c0-1.5-3-1.5-3-8.5Z"/><path d="M10 21h4"/></svg></span>Notifications
       </button>
-      <a class="avx-upgrade-stories-link" href="#avx-featured-stories">Stories</a>
       <button id="nav-author-hub-btn" type="button" class="avx-header-text-action">Writer's Lounge</button>
       <button id="avx-desktop-dashboard" type="button" class="avx-desktop-dashboard">Dashboard</button>
     </nav>
@@ -7839,7 +7837,7 @@ body.avx-overlay-active {
 
   <div class="avx-hero-slide avx-hero-slide-couple" aria-label="Mafia Boss Redemption banner">
     <div class="avx-couple-image" style="background-image:url('./images/home-mafia-boss-banner.webp')"></div>
-  </div>v>
+  </div>
     </div>
   </div>
   <div class="avx-hero-slide avx-hero-slide-feature" aria-label="Turuan Mo Ulit Akong Mahalin Ka by Zephyrine">
@@ -9339,15 +9337,13 @@ async function openWriterProfileCenter(){
   main.innerHTML=`<div class="writer-topbar"><div><div class="writer-kicker">AVANITAXX STORIES · AUTHOR ACCOUNT</div><div class="writer-title">My Profile</div><div class="writer-subtitle">Your author identity, rewards, community, messages, and support.</div></div></div>
   <section class="writer-workspace"><div class="writer-kicker">AUTHOR DETAILS</div><h2 class="writer-workspace-title">${esc(display)}</h2><p class="writer-subtitle">${esc(session.user.email||'')}</p><div class="avx-profile-actions">
   <button class="avx-profile-action" id="avx-profile-details"><span class="ico">♙</span><span><b>WRITER DETAILS</b><small>Edit your public author profile</small></span></button>
-  <button class="avx-profile-action" id="avx-profile-badge"><span class="ico">🏅</span><span><b>BADGE & LEVEL</b><small>Author recognition</small></span></button>
   <button class="avx-profile-action" id="avx-profile-earnings"><span class="ico">₱</span><span><b>EARNINGS</b><small>Open wallet and earnings</small></span></button>
   <button class="avx-profile-action" id="avx-profile-lounge"><span class="ico">☕</span><span><b>AUTHOR'S LOUNGE</b><small>Connect with the author community</small></span></button>
-  <button class="avx-profile-action" id="avx-profile-inbox"><span class="ico">✉</span><span><b>INBOX</b><small>Messages and notifications</small></span></button>
-  <button class="avx-profile-action" id="avx-profile-review"><span class="ico">✎</span><span><b>REVIEW</b><small>Send feedback directly to admin</small></span></button>
   </div></section>
-  <section class="writer-workspace" style="margin-top:14px"><div class="writer-kicker">AUTHOR STATUS</div><h3 class="writer-workspace-title">Badge & Level</h3><p class="writer-subtitle">Your official badge and level will appear here when the author-rank system is connected.</p></section>`;
+  <section class="writer-workspace" style="margin-top:14px"><div class="writer-kicker">AUTHOR RECOGNITION</div><h3 class="writer-workspace-title">Badge & Level</h3><p class="writer-subtitle">Your official badge and level will appear here when the author-rank system is connected.</p><div class="avx-profile-actions"><div class="avx-profile-action" id="avx-profile-badge"><span class="ico">🏅</span><span><b>BADGE & LEVEL</b><small>Author recognition and achievements</small></span></div></div></section>
+  <section class="writer-workspace" style="margin-top:14px"><div class="writer-kicker">COMMUNICATION</div><h3 class="writer-workspace-title">Inbox</h3><p class="writer-subtitle">Your community messages and account updates.</p><div class="avx-profile-actions"><button class="avx-profile-action" id="avx-profile-inbox"><span class="ico">✉</span><span><b>INBOX</b><small>Messages and notifications</small></span></button></div></section>
+  <section class="writer-workspace" style="margin-top:14px"><div class="writer-kicker">SUPPORT</div><h3 class="writer-workspace-title">Review & Feedback</h3><p class="writer-subtitle">Share suggestions, feedback, or concerns with the admin.</p><div class="avx-profile-actions"><button class="avx-profile-action" id="avx-profile-review"><span class="ico">✎</span><span><b>REVIEW</b><small>Send feedback directly to admin</small></span></button></div></section>`;
   document.getElementById('avx-profile-details').onclick=openProfileEditor;
-  document.getElementById('avx-profile-badge').onclick=()=>alert('Your author badge and level will be displayed here once the ranking system is connected.');
   document.getElementById('avx-profile-earnings').onclick=openAuthorWalletTab;
   document.getElementById('avx-profile-lounge').onclick=openOwnerTimeline;
   document.getElementById('avx-profile-inbox').onclick=()=>{
@@ -13380,7 +13376,6 @@ if(type==='chat'){document.getElementById('home-chat-btn')?.click();return}});</
   border-bottom:1px solid rgba(91,58,44,.16)!important;
   box-shadow:0 8px 26px rgba(43,27,22,.07)!important;
 }
-.site-header .navlinks .avx-upgrade-stories-link,
 .site-header .navlinks .avx-desktop-dashboard{
   display:inline-flex!important;align-items:center;justify-content:center;gap:6px;
   border:1px solid rgba(91,58,44,.15)!important;border-radius:9px!important;
@@ -13394,9 +13389,7 @@ if(type==='chat'){document.getElementById('home-chat-btn')?.click();return}});</
   color:#fffaf5!important;border-color:rgba(255,255,255,.15)!important;
   background:linear-gradient(120deg,#2b1b16,#5b3a2c 58%,#8a624c)!important;
 }
-.site-header .navlinks .avx-upgrade-stories-link::after,
 .site-header .navlinks .avx-desktop-dashboard::after{display:none!important}
-.site-header .navlinks .avx-upgrade-stories-link:hover,
 .site-header .navlinks .avx-desktop-dashboard:hover{transform:translateY(-1px);filter:brightness(1.035)}
 .btn:not(.ghost):not(.alt),.writer-action.primary{
   background:linear-gradient(120deg,#2b1b16,#5b3a2c 58%,#8a624c)!important;
@@ -13413,7 +13406,6 @@ if(type==='chat'){document.getElementById('home-chat-btn')?.click();return}});</
   background:linear-gradient(135deg,#f8e9e3,#ead4cf)!important;color:#392820!important;
 }
 @media(max-width:1080px){
-  .site-header .navlinks .avx-upgrade-stories-link,
   .site-header .navlinks .avx-desktop-dashboard{display:none!important}
 }
 </style>
@@ -13435,10 +13427,28 @@ if(type==='chat'){document.getElementById('home-chat-btn')?.click();return}});</
 })();
 </script>
 
-</body>
-</html>
- 
- 
+
+<style id="avx-dashboard-tab-text-only-and-profile-organization">
+/* Dashboard tab: remove the filled label treatment and use a deep readable text color. */
+#avx-global-author-nav button#avx-author-dashboard,
+.avx-author-bottom-nav button#avx-author-dashboard,
+.avx-author-bottom-nav button#avx-author-dashboard.active,
+#avx-global-author-nav button#avx-author-dashboard.active{
+  background:transparent!important;
+  color:#2b1b16!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+#avx-global-author-nav button#avx-author-dashboard .avx-nav-ico,
+.avx-author-bottom-nav button#avx-author-dashboard .avx-nav-ico{color:#2b1b16!important}
+#avx-global-author-nav button#avx-author-dashboard:hover,
+#avx-global-author-nav button#avx-author-dashboard:focus-visible{
+  background:rgba(43,27,22,.06)!important;color:#21130f!important;
+}
+/* Recognition is informational, not a duplicate navigation action. */
+#avx-profile-badge{cursor:default}
+</style>
+
 
 
 <style id="avx-3d-book-icon-system-20261030">
@@ -13654,3 +13664,32 @@ a.toffee-read-now{display:inline-flex;align-items:center;justify-content:center}
 }
 @media(min-width:761px){#avx-global-author-nav{display:none!important}}
 </style>
+
+
+<style id="avx-dashboard-tab-final-override">
+/* Final override: DASHBOARD remains unfilled, with deep readable text. */
+#avx-global-author-nav button#avx-author-dashboard,
+#avx-global-author-nav button#avx-author-dashboard.active,
+.avx-author-bottom-nav button#avx-author-dashboard,
+.avx-author-bottom-nav button#avx-author-dashboard.active{
+  background:transparent!important;
+  background-image:none!important;
+  color:#2b1b16!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+#avx-global-author-nav button#avx-author-dashboard .avx-nav-ico,
+.avx-author-bottom-nav button#avx-author-dashboard .avx-nav-ico{color:#2b1b16!important}
+#avx-global-author-nav button#avx-author-dashboard:hover,
+#avx-global-author-nav button#avx-author-dashboard:focus-visible,
+.avx-author-bottom-nav button#avx-author-dashboard:hover,
+.avx-author-bottom-nav button#avx-author-dashboard:focus-visible{
+  background:rgba(43,27,22,.045)!important;
+  background-image:none!important;
+  color:#21130f!important;
+}
+</style>
+</body>
+</html>
