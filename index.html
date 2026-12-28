@@ -7737,6 +7737,35 @@ body.avx-overlay-active {
 .writer-lounge{padding-bottom:92px!important}
 @media(max-width:700px){.writer-lounge{padding:12px 12px 92px!important}.writer-sidebar{display:none!important}.writer-title{font-size:34px}.writer-actions{gap:6px}.writer-action{min-height:42px}.writer-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.writer-dashboard-grid{display:block}.writer-right-stack{margin-top:12px}.avx-profile-actions{grid-template-columns:1fr}.avx-analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.avx-word-row{grid-template-columns:90px 1fr 42px}}
 </style>
+
+<style id="avx-dashboard-nav-cleanup-v1">
+/* Dashboard: remove the tab background and keep deep, readable lettering on desktop. */
+@media (min-width: 701px){
+  #avx-desktop-dashboard,
+  .site-header #avx-desktop-dashboard{
+    background:transparent!important;
+    background-image:none!important;
+    border:0!important;
+    box-shadow:none!important;
+    color:#3B241A!important;
+    font-weight:900!important;
+    text-shadow:none!important;
+    border-radius:0!important;
+    padding-left:0!important;
+    padding-right:0!important;
+  }
+  #avx-desktop-dashboard:hover,
+  #avx-desktop-dashboard:focus-visible{
+    color:#24130D!important;
+    background:transparent!important;
+  }
+}
+/* Remove only the Stories item from the top header navigation. */
+.site-header .navlinks .avx-upgrade-stories-link{
+  display:none!important;
+}
+</style>
+
 </head>
 <body>
 <header class="site-header avx-sketch-header">
