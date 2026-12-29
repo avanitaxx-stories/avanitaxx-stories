@@ -13464,6 +13464,218 @@ if(type==='chat'){document.getElementById('home-chat-btn')?.click();return}});</
 })();
 </script>
 
+
+<style id="avx-reading-rewards-style">
+.avx-reading-reward-panel{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:10px 14px;margin:10px 0;border:1px solid #dfc39d;
+  border-radius:12px;background:linear-gradient(135deg,#fff8eb,#f3e2c8);
+  color:#39251b;font-size:13px;box-shadow:0 3px 10px rgba(65,40,25,.08)
+}
+.avx-reading-reward-copy{flex:1 1 190px;min-width:0}
+.avx-reading-reward-title{font-weight:900;letter-spacing:.04em}
+.avx-reading-reward-progress{height:7px;background:#e5d5c2;border-radius:99px;overflow:hidden;margin-top:7px}
+.avx-reading-reward-progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#a56d37,#d6a65f);border-radius:99px;transition:width .2s}
+.avx-reading-reward-status{display:block;margin-top:4px;color:#76543e;font-size:12px}
+.avx-reading-reward-claim{border:0;border-radius:9px;padding:10px 14px;background:#4b2b20;color:#fff8ef;font-weight:900;cursor:pointer}
+.avx-reading-reward-claim:disabled{opacity:.55;cursor:not-allowed}
+.avx-reading-reward-claim.avx-ready{background:#9b642d;box-shadow:0 0 0 2px #e9c98e}
+@media(max-width:600px){.avx-reading-reward-panel{padding:9px;gap:8px}.avx-reading-reward-claim{width:100%}}
+</style>
+<script id="avx-reading-rewards-integration">
+(function(){
+  'use strict';
+  const REWARD_SECONDS=900;
+  const HEARTBEAT_MS=30000;
+  const IDLE_LIMIT_MS=90000;
+  let sessionId=null;
+  let activeSeconds=0;
+  let claimedCount=0;
+  let heartbeatTimer=null;
+  let activeRoot=null;
+  let lastInteraction=Date.now();
+  let busy=false;
+  let persistentStatus='';
+
+  const bridge=()=>window.__AVX_INTERNAL__;
+  const db=()=>bridge()?.getDB?.();
+  const userSession=()=>bridge()?.getSession?.();
+  const currentStory=()=>bridge()?.getCurrentStory?.();
+  const currentChapter=()=>currentStory()?.chapters?.[bridge()?.getCurrentChapter?.()||0];
+
+  function setPanel(panel,status,seconds){
+    if(!panel?.isConnected)return;
+    const progress=Math.max(0,seconds-claimedCount*REWARD_SECONDS);
+    const pct=Math.min(100,(progress/REWARD_SECONDS)*100);
+    const ready=progress>=REWARD_SECONDS;
+    const bar=panel.querySelector('.avx-reading-reward-progress span');
+    const label=panel.querySelector('.avx-reading-reward-status');
+    const button=panel.querySelector('.avx-reading-reward-claim');
+    if(bar)bar.style.width=pct+'%';
+    if(label)label.textContent=status || persistentStatus || (ready
+      ? 'Your 30-coin reading reward is ready to claim!'
+      : `${Math.floor(progress/60)} / 15 minutes of active reading · ${Math.max(0,15-Math.floor(progress/60))} minutes to go`);
+    if(button){
+      button.disabled=!ready||busy;
+      button.classList.toggle('avx-ready',ready&&!busy);
+      button.textContent=busy?'PROCESSING…':ready?'🎁 CLAIM 30 COINS':'🎁 CLAIM REWARD';
+    }
+  }
+
+  async function invoke(action){
+    const client=db();
+    if(!client)throw new Error('Website connection is not ready.');
+    const payload={action};
+    if(action!=='start')payload.session_id=sessionId;
+    const {data,error}=await client.functions.invoke('reading-rewards',{body:payload});
+    if(error)throw error;
+    if(!data)throw new Error('No response from reading rewards service.');
+    return data;
+  }
+
+  async function loadClaimCount(){
+    const client=db();
+    const userId=userSession()?.user?.id;
+    if(!client||!userId||!sessionId)return;
+    const {count,error}=await client.from('avx_reading_reward_claims')
+      .select('id',{count:'exact',head:true})
+      .eq('session_id',sessionId).eq('user_id',userId);
+    if(error)throw error;
+    claimedCount=Number(count||0);
+  }
+
+  async function startSession(panel){
+    if(!userSession()?.user?.id){
+      setPanel(panel,'Sign in to earn reading rewards.',0);
+      return;
+    }
+    if(!sessionId){
+      const result=await invoke('start');
+      if(!result.success||!result.session_id)throw new Error(result.error||'Could not start reading session.');
+      sessionId=result.session_id;
+      activeSeconds=Number(result.active_seconds||0);
+      await loadClaimCount();
+    }else{
+      // A new reader view may resume the server's currently active session.
+      const result=await invoke('start');
+      if(!result.success||!result.session_id)throw new Error(result.error||'Could not resume reading session.');
+      sessionId=result.session_id;
+      activeSeconds=Number(result.active_seconds||0);
+      await loadClaimCount();
+    }
+    lastInteraction=Date.now();
+    setPanel(panel,'Reading rewards are active while this reader is visible and recently active.',activeSeconds);
+  }
+
+  async function sendHeartbeat(panel){
+    if(!sessionId||busy||document.visibilityState!=='visible')return;
+    if(Date.now()-lastInteraction>IDLE_LIMIT_MS)return;
+    const reader=document.querySelector('#overlay.reader-overlay.open .book-reader');
+    if(!reader||!reader.contains(panel))return;
+    try{
+      const result=await invoke('heartbeat');
+      if(!result.success){
+        if(result.error==='session_not_found'){
+          const restarted=await invoke('start');
+          if(restarted.success&&restarted.session_id){
+            sessionId=restarted.session_id;
+            activeSeconds=Number(restarted.active_seconds||0);
+            await loadClaimCount();
+            persistentStatus='';
+            setPanel(panel,'Reading session resumed. Your timer is running again.',activeSeconds);
+            return;
+          }
+        }
+        throw new Error(result.error||'Reading session is no longer active.');
+      }
+      activeSeconds=Number(result.active_seconds||activeSeconds);
+      persistentStatus='';
+      setPanel(panel,null,activeSeconds);
+    }catch(error){
+      console.warn('Reading rewards heartbeat:',error);
+      setPanel(panel,'Reading timer paused. Keep the reader open and try again.',activeSeconds);
+    }
+  }
+
+  async function claimReward(panel){
+    if(busy||!sessionId)return;
+    const progress=activeSeconds-claimedCount*REWARD_SECONDS;
+    if(progress<REWARD_SECONDS)return;
+    busy=true;setPanel(panel,'Processing your reward securely…',activeSeconds);
+    try{
+      const result=await invoke('claim');
+      if(!result.success){
+        if(result.error==='reward_not_ready'){
+          activeSeconds=Number(result.active_seconds||activeSeconds);
+          setPanel(panel,'A little more active reading is needed before claiming.',activeSeconds);
+          return;
+        }
+        throw new Error(result.error||'Reward claim failed.');
+      }
+      claimedCount++;
+      persistentStatus='Success! 30 coins have been added to your wallet.';
+      const client=db(),userId=userSession()?.user?.id;
+      if(client&&userId){
+        const {data,error}=await client.from('user_wallets').select('balance_coins').eq('user_id',userId).maybeSingle();
+        if(!error&&data){
+          const balanceEl=document.getElementById('wallet-live-balance');
+          if(balanceEl)balanceEl.textContent=Number(data.balance_coins||0).toLocaleString()+' Coins';
+        }
+      }
+      setPanel(panel,'Success! 30 coins have been added to your wallet.',activeSeconds);
+    }catch(error){
+      console.error('Reading reward claim failed:',error);
+      setPanel(panel,'Unable to claim right now. Your wallet was not intentionally changed by this page; please retry after checking your balance.',activeSeconds);
+    }finally{
+      busy=false;
+      setPanel(panel,null,activeSeconds);
+    }
+  }
+
+  function bindReader(root){
+    if(!root||root.dataset.avxRewardsBound==='1')return;
+    const story=currentStory(),chapter=currentChapter();
+    if(!story||String(story.story_type||'standalone')==='compilation'||!chapter||!chapter.id||chapter.is_locked)return;
+    root.dataset.avxRewardsBound='1';
+    const top=root.querySelector('.reader-book-top');
+    if(!top)return;
+    const panel=document.createElement('section');
+    panel.className='avx-reading-reward-panel';
+    panel.innerHTML=`<div class="avx-reading-reward-copy"><div class="avx-reading-reward-title">📖 READING REWARDS · 30 COINS / 15 MINUTES</div><div class="avx-reading-reward-progress"><span></span></div><span class="avx-reading-reward-status">Connecting your reading session…</span></div><button type="button" class="avx-reading-reward-claim" disabled>🎁 CLAIM REWARD</button>`;
+    const nav=top.querySelector('.reader-book-nav');
+    if(nav)nav.insertAdjacentElement('afterend',panel);else top.appendChild(panel);
+    panel.querySelector('button').addEventListener('click',()=>claimReward(panel));
+    activeRoot=root;
+    const sc=root.querySelector('#reader-scroll');
+    const markActive=()=>{lastInteraction=Date.now()};
+    ['scroll','pointerdown','touchstart','keydown'].forEach(evt=>{
+      sc?.addEventListener(evt,markActive,{passive:true});
+    });
+    startSession(panel).catch(error=>{
+      console.error('Reading rewards start failed:',error);
+      setPanel(panel,'Could not connect to reading rewards. Please refresh and sign in again.',0);
+    });
+    if(heartbeatTimer)clearInterval(heartbeatTimer);
+    heartbeatTimer=setInterval(()=>sendHeartbeat(panel),HEARTBEAT_MS);
+  }
+
+  function watchReader(){
+    const root=document.querySelector('#overlay.reader-overlay.open .book-reader');
+    if(root){bindReader(root);return}
+    activeRoot=null;
+    if(heartbeatTimer){clearInterval(heartbeatTimer);heartbeatTimer=null}
+  }
+
+  const observer=new MutationObserver(watchReader);
+  const overlay=document.getElementById('overlay');
+  if(overlay)observer.observe(overlay,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible')lastInteraction=Date.now();
+  });
+  watchReader();
+})();
+</script>
+
 </body>
 </html>
  
