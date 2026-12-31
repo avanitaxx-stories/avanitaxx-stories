@@ -5684,6 +5684,20 @@ body.avx-tools-home-visible:not(.avx-tools-modal-open) #home .avx-restored-tools
     radial-gradient(circle at 8% 10%,rgba(255,255,255,.96),transparent 28%),
     linear-gradient(120deg,#fffdfa 0%,#f6eee8 48%,#ead8c9 100%);
 }
+#home .avx-hero-slide-welcome{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#fff8f2!important;
+}
+#home .avx-welcome-newyear-image{
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:100%;
+  object-fit:contain;
+  object-position:center;
+}
 .avx-hero-wash{
   position:absolute;inset:0;
   background:
@@ -7840,36 +7854,12 @@ body.avx-overlay-active {
 
 <main id="home" class="toffee-home">
 <section class="avx-romantic-hero" id="avx-romantic-hero" aria-label="Avanitaxx Stories welcome">
-  <div class="avx-hero-slide avx-hero-slide-welcome is-active">
-    <div class="avx-hero-wash"></div>
-    <div class="container avx-hero-inner">
-      <div class="avx-hero-copy">
-        <div class="avx-hero-kicker">WELCOME TO</div>
-        <h1>AVANITAXX <span>STORIES</span></h1>
-        <div class="avx-hero-script">Where Every Story Finds Its Reader</div>
-        <div class="avx-hero-motto"><span>Read</span><b>•</b><span>Connect</span><b>•</b><span>Be Inspired</span></div>
-        <div class="avx-hero-search">
-          <input id="avx-hero-search-input" type="search" placeholder="Search for stories or authors…" aria-label="Search for stories or authors">
-          <button id="avx-hero-search-btn" type="button" aria-label="Search">⌕</button>
-        </div>
-      </div>
-      <div class="avx-hero-cup-art" aria-hidden="true">
-        <div class="avx-cup-glow"></div>
-        <div class="avx-cup-steam s1"></div><div class="avx-cup-steam s2"></div><div class="avx-cup-steam s3"></div>
-        <div class="avx-cup">
-          <div class="avx-cup-rim"></div><div class="avx-cup-coffee"></div><div class="avx-cup-shine"></div>
-          <div class="avx-cup-handle"></div>
-        </div>
-        <div class="avx-cup-saucer"></div>
-        <div class="avx-cup-flower f1">♥</div><div class="avx-cup-flower f2">♥</div><div class="avx-cup-flower f3">♥</div>
-      </div>
-    </div>
+  <div class="avx-hero-slide avx-hero-slide-welcome is-active" aria-label="Happy New Year 2027">
+    <img class="avx-welcome-newyear-image" src="./images/home-new-year-2027-banner.webp" alt="Happy New Year 2027 — Here's to a year of fresh inspiration, endless creativity, and beautiful things yet to come" fetchpriority="high" decoding="async">
   </div>
 
   <div class="avx-hero-slide avx-hero-slide-couple" aria-label="Mafia Boss Redemption banner">
     <div class="avx-couple-image" style="background-image:url('./images/home-mafia-boss-banner.webp')"></div>
-  </div>v>
-    </div>
   </div>
   <div class="avx-hero-slide avx-hero-slide-feature" aria-label="Turuan Mo Ulit Akong Mahalin Ka by Zephyrine">
     <img class="avx-feature-banner-image" loading="lazy" decoding="async" src="./images/home-zephyrine-banner.webp" alt="Turuan Mo Ulit Akong Mahalin Ka by Zephyrine — Avanitaxx Stories" loading="eager" decoding="async">
@@ -7877,17 +7867,6 @@ body.avx-overlay-active {
 
   <div class="avx-hero-progress" aria-hidden="true"></div>
 </section>
-
-<!-- December seasonal welcome thumbnail -->
-<a class="avx-december-banner" href="#top-picks-section" aria-label="December magic — explore stories with Santa's reindeer">
-  <div class="avx-xmas-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="avx-december-copy">
-    <div class="avx-december-eyebrow">A little December magic</div>
-    <div class="avx-december-title">Santa’s Reindeer Are on the Move!</div>
-    <p class="avx-december-sub">Let the lights glow and the holiday stories begin.</p>
-  </div>
-  <div class="avx-december-art" aria-hidden="true"><span class="avx-december-sleigh">🛷</span><span class="avx-december-deer">🦌</span><span class="avx-december-deer d2">🦌</span><span class="avx-december-spark">✦</span></div>
-</a>
 
 <!-- Live Feature Stories / Feature Authors are rendered from Supabase below. -->
 <section class="avx-showcase-wrap" id="avx-home-showcase">
@@ -8501,15 +8480,13 @@ function initAvxRomanticHero(){
   searchBtn?.addEventListener('click',runSearch);
   searchInput?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runSearch()}});
 
-  /* Rotation order: main welcome (6s) -> new feature banner (6s) -> main welcome (6s)
-     -> existing couple banner (8s) -> repeat. No existing slide is removed. */
+  /* Rotation order: New Year welcome (6s) -> featured story (6s) -> couple banner (8s). */
   const welcomeIndex=slides.findIndex(s=>s.classList.contains('avx-hero-slide-welcome'));
   const coupleIndex=slides.findIndex(s=>s.classList.contains('avx-hero-slide-couple'));
   const featureIndex=slides.findIndex(s=>s.classList.contains('avx-hero-slide-feature'));
   const sequence=[
     {index:welcomeIndex,duration:6000},
     {index:featureIndex,duration:6000},
-    {index:welcomeIndex,duration:6000},
     {index:coupleIndex,duration:8000}
   ].filter(item=>item.index>=0);
   let step=0;
